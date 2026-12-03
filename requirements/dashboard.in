@@ -2,6 +2,6 @@
 # racine, le fichier que Streamlit Community Cloud installe (issue #119).
 # Ni dbt ni Dagster ici : Streamlit Cloud ne régénère aucune donnée.
 streamlit>=1.67.0
-plotly>=5.24.0
+plotly>=7.2.0
 pandas>=3.1.1
 pyarrow>=26.0.1
