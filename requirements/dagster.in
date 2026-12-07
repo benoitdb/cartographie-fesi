@@ -6,4 +6,6 @@
 -r dbt.in
 dagster
 dagster-webserver
-dagster-dbt
+# Plancher obligatoire (#280) : sans lui, le résolveur retombe sur une version
+# antique sans contrainte (0.10.9), qui importe `dagster.core`, disparu.
+dagster-dbt>=0.29
