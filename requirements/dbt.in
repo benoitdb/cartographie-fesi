@@ -8,6 +8,10 @@ pandas>=3.1.1
 pyarrow>=26.0.1
 dbt-core~=1.12
 dbt-duckdb~=1.11
+# Déclaré explicitement (issue #278) : un fichier créé par duckdb 2 est illisible
+# par la 1.x, et dbt, Dagster et le carnet doivent lire fesi.duckdb avec la même
+# version. Majeures ignorées par Dependabot (.github/dependabot.yml).
+duckdb~=2.0
 dbt-postgres~=1.9
 # Recoupement contre les vues PostgreSQL (verifier_vues_postgres.py). Pas
 # nécessaire au job CI, qui ne cible que DuckDB.
