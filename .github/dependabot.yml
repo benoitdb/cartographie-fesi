@@ -7,6 +7,12 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # Un fichier créé par une majeure de DuckDB est illisible par la
+      # précédente : dbt, Dagster et le carnet doivent monter ensemble, et une
+      # PR de routine pourrait n'en monter qu'un. Montée à la main. #278
+      - dependency-name: "duckdb"
+        update-types: ["version-update:semver-major"]
   # Pas d'écosystème npm : le dépôt n'a plus de code JavaScript depuis le
   # retrait du prototype frontend/ (#198).
   #
