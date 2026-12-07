@@ -3,7 +3,7 @@ pandas>=3.1.1
 # 3.1.0, pas 3.10.0 : openpyxl n'a jamais dépassé 3.1.x, et `>=3.10.0` est une
 # contrainte insatisfiable qui faisait échouer toute installation depuis zéro.
 openpyxl>=3.1.0
-rapidfuzz>=3.0.0
+rapidfuzz>=3.14.7
 # `ingest.py` écrit les opérations en Parquet depuis la PR #132 (issue #130) :
 # `to_parquet` a besoin de pyarrow. Il manquait ici, et l'absence est passée
 # inaperçue parce que l'environnement de test tire aussi le dashboard.
