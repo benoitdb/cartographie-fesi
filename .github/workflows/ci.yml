@@ -12,6 +12,11 @@ on:
     branches: [main]
   pull_request:
 
+# Aucun job n'écrit sur le dépôt : le GITHUB_TOKEN reste en lecture seule
+# (alertes CodeQL actions/missing-workflow-permissions, #282).
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
