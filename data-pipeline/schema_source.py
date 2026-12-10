@@ -58,7 +58,7 @@ COLONNES_2021_2027 = [
 # feuille 2 — la feuille 0 est une notice). Mêmes clés internes que ci-dessus
 # quand la colonne existe dans les deux périodes ; l'ordre, lui, diffère.
 #
-# Trois colonnes de 2021-2027 n'existent pas ici : `objectif_strat`,
+# Sept colonnes de 2021-2027 n'existent pas ici, dont `objectif_strat`,
 # `objectif_spec` (la dimension thématique 14-20 est le `Domaine d'intervention`,
 # vide à 100 % dans ce fichier), `taux_cofinance` et `date_convention` (la date
 # de référence est celle de la **programmation**). Trois colonnes sont en plus :

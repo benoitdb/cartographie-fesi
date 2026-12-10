@@ -9,8 +9,8 @@ chacun de son côté et divergent au premier export qui bouge — c'est déjà a
 sur le motif de nom de fichier, écrit deux fois (issue #12, étape B).
 
 La clé est la source, pas la période : une même période peut avoir plusieurs
-fichiers (2014-2020 a le fichier Synergie national, le fichier *programmées*, et
-à terme les fichiers hors-Synergie régionaux — issue #68). Le **schéma**, lui,
+fichiers (2014-2020 a le fichier Synergie national, le fichier *programmées*, le
+PON FSE et les fichiers régionaux hors-Synergie — issue #68). Le **schéma**, lui,
 est bien indexé par période dans `schema_source.SCHEMAS` : ces fichiers-là
 partagent leurs colonnes.
 
@@ -400,10 +400,10 @@ SOURCES = {
     # programmes FEDER-FSE combinés, celui-ci le circuit national déconcentré.
     #
     # Sortie dans un fichier **séparé** de `data_2014-2020.json`, pas fusionnée :
-    # fusionner supposerait recalculer les agrégats harmonisés sur l'union des
-    # deux DataFrames plutôt que sur chacun isolément, ce qu'aucun appelant ne
-    # fait aujourd'hui. Rien n'affiche encore 2014-2020 à l'écran (#83) — la
-    # fusion réelle des sources d'une période attend d'avoir un consommateur.
+    # fusionner ici supposerait recalculer les agrégats harmonisés sur l'union des
+    # deux DataFrames plutôt que sur chacun isolément. La fusion se fait à la
+    # lecture, par périmètre : `utils.periodes.fusionner_ensemble_national_2014_2020`
+    # côté dashboard, mart dbt `perimetre_2014_2020` côté Metabase (Phase 4, #121).
     "2014-2020-pon-fse": {
         "label": "Programme opérationnel national FSE (hors Synergie)",
         "periode": "2014-2020",
@@ -425,9 +425,8 @@ SOURCES = {
     },
     # Deuxième source hors-Synergie (issue #68) : liste régionale Nouvelle-
     # Aquitaine, l'autorité de gestion n'utilisant SynergieCDM que pour 25
-    # opérations à la marge (voir AGENTS.md). Sortie séparée, comme le PON FSE :
-    # fusionner ces sources à `data_2014-2020.json` attend un consommateur
-    # (#83) qui recalculerait les agrégats sur leur union.
+    # opérations à la marge (voir AGENTS.md). Sortie séparée, fusionnée à la
+    # lecture, comme le PON FSE.
     "2014-2020-nouvelle-aquitaine": {
         "label": "Nouvelle-Aquitaine (hors Synergie)",
         "periode": "2014-2020",
@@ -457,8 +456,9 @@ SOURCES = {
     },
     # Troisième source hors-Synergie (issue #68) : liste régionale Bretagne,
     # publiée par europe.bzh, deux feuilles séparées (FEDER/FSE) au même
-    # schéma. Sortie séparée, comme les deux précédentes : fusionner ces
-    # sources à `data_2014-2020.json` attend un consommateur (#83).
+    # schéma. Sortie séparée ; remplacée pour la lecture par l'export officiel
+    # ci-dessous (`2014-2020-bretagne-officiel`), gardée pour la page « Validation
+    # de la source ».
     "2014-2020-bretagne": {
         "label": "Bretagne (hors Synergie)",
         "periode": "2014-2020",
@@ -522,8 +522,8 @@ SOURCES = {
     # Normandie, publiée par europe-en-normandie.eu. Page bloquée au scraping
     # automatisé (403, pare-feu Akamai, comme EUR-Lex) : fichier fourni
     # manuellement, pas de script de récupération possible ici. Sortie
-    # séparée, comme les trois précédentes : fusionner ces sources à
-    # `data_2014-2020.json` attend un consommateur (#83).
+    # séparée, fusionnée à la lecture, comme le PON FSE, Nouvelle-Aquitaine et
+    # l'export officiel breton.
     "2014-2020-normandie": {
         "label": "Normandie (hors Synergie)",
         "periode": "2014-2020",

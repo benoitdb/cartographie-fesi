@@ -75,10 +75,10 @@ SOURCE_PON_FSE_2014_2020 = "2014-2020-pon-fse"
 # seul périmètre régional (#95, point 3, cf. REGIONS_PON_FSE_2014_2020).
 #
 # Ici et non dans la page qui l'utilise : c'est une RÈGLE MÉTIER de la période,
-# pas un détail d'écran, et d'autres consommateurs que Streamlit en ont besoin —
-# les vues SQL de `metabase/init/` la réécrivent aujourd'hui à la main (issue
-# #125), et le codegen dbt (#135) ne pouvait pas l'importer tant qu'elle vivait
-# dans un module Streamlit. Un module `utils` s'importe depuis un script ; une
+# pas un détail d'écran, et d'autres consommateurs que Streamlit en ont besoin :
+# le codegen dbt (`dbt/generer.py`, #135, #139) et les scripts de vérification
+# (`dbt/verifier_equivalence.py`, `metabase/verify_pilotage_2014_2020.py`)
+# l'importent d'ici (#125). Un module `utils` s'importe depuis un script ; une
 # page, non.
 REGIONS_SUBSTITUEES_2014_2020 = {
     "Normandie": SOURCE_NORMANDIE_2014_2020,
@@ -205,8 +205,7 @@ CAPACITES_SOURCE = {
     # Pas de `Date de programmation` : `pilotage_disponible` reste vrai (l'engagé
     # est bien comparable à l'enveloppe, cf. PERIMETRES_SANS_PILOTAGE), seule la
     # trajectoire dans le temps disparaît. Ne surtout pas la reconstruire depuis
-    # la date de **début** de l'opération, qui date autre chose (voir la mise en
-    # garde de MENTION_DEPASSEMENT_2014_2020 et du module pilotage).
+    # la date de **début** de l'opération, qui date autre chose.
     SOURCE_NORMANDIE_2014_2020: {"trajectoire": False, "departement": True},
     # Ni code postal ni département dans ce fichier (voir COLONNES_PAR_SOURCE) :
     # aucun rattachement possible, même approché, à un département.
@@ -325,12 +324,8 @@ AVERTISSEMENT_PERIMETRE = Mention(
     ),
 )
 
-# Contrairement à `AVERTISSEMENT_PERIMETRE` ci-dessus (qui vaut pour une région ou un
-# périmètre non fusionné), « Ensemble national » fusionne bien les quatre sources
-# hors-Synergie depuis l'arbitrage Phase 4 (issue #121) — ce message dit ce qui l'est,
-# et les deux réserves qui restent malgré tout (décision explicite du 2 sept. 2026, pas
-# masquées pour un risque non quantifié, cf. issue #121) : un total fiable, deux nuances
-# à lire avant de s'appuyer sur les métriques par opération ou sur une lecture instantanée.
+# À la place d'`AVERTISSEMENT_PERIMETRE` sur « Ensemble national », qui fusionne les six
+# sources (Phase 4, #121) : ce qui l'est, et les deux réserves gardées à l'écran (#121).
 MENTION_ENSEMBLE_NATIONAL_FUSIONNE = Mention(
     resume=(
         "**Périmètre fusionné, deux réserves à connaître.** Les six sources sont "
@@ -351,10 +346,11 @@ MENTION_ENSEMBLE_NATIONAL_FUSIONNE = Mention(
     ),
 )
 
-# À afficher **à la place** d'AVERTISSEMENT_PERIMETRE sur Normandie et Nouvelle-Aquitaine
-# (issue #95) : ces deux périmètres ne lisent plus l'extraction Synergie, qui les
-# sous-comptait fortement (Normandie en est même absente), mais leur propre fichier
-# régional hors-Synergie — complet sur leur périmètre, incomparable au reste de la page.
+# À afficher **à la place** d'AVERTISSEMENT_PERIMETRE sur les trois régions de
+# REGIONS_SUBSTITUEES_2014_2020 (issue #95) : elles ne lisent plus l'extraction Synergie,
+# qui les sous-comptait fortement (Normandie en est même absente), mais leur propre
+# fichier régional hors-Synergie — complet sur leur périmètre, incomparable au reste de
+# la page.
 MENTION_SOURCE_REGIONALE = (
     "**Ce périmètre est lu depuis son propre fichier régional**, et non depuis l'extraction "
     "Synergie qui le sous-comptait fortement. Son millésime, affiché en pied de "
@@ -487,17 +483,11 @@ MENTION_DEPASSEMENT_2014_2020 = Mention(
     ),
 )
 
-# Bretagne en est sortie à son tour (issue #95) : depuis l'export officiel
-# data.bretagne.bzh, son engagé vient de son propre fichier régional, complet sur
-# son périmètre, comme Normandie et Nouvelle-Aquitaine avant elle (#95 pour les
-# deux, ici pour Bretagne). Ne reste masqué que ce qu'aucun fichier régional ne
-# comble : le programme opérationnel national FSE (4,1 Md€ d'engagements absents
-# de Synergie), et les deux périmètres agrégés, via `est_national` plutôt que
-# cette liste.
-#
-# Ce masquage est une mesure d'attente, pas une propriété de la période — d'où une
-# constante ici plutôt qu'une capacité dans CAPACITES : ce qui manque n'est pas la donnée
-# de référence (elle est transcrite) mais un engagé comparable. Reprise suivie en #95.
+# Périmètres privés de pilotage faute d'un engagé comparable à leur enveloppe. Vide
+# depuis que chaque périmètre a le sien (fichiers régionaux et PON FSE, #95 ; périmètres
+# agrégés, Phase 4, #121) : levier gardé pour une exclusion future. Une constante plutôt
+# qu'une capacité de CAPACITES : ce qui manquerait n'est pas la donnée de référence
+# (transcrite) mais l'engagé.
 PERIMETRES_SANS_PILOTAGE = frozenset()
 
 MENTION_PILOTAGE_MASQUE = Mention(
@@ -518,11 +508,8 @@ MENTION_PILOTAGE_MASQUE = Mention(
     ),
 )
 
-# Bretagne FSE affiche un taux au-dessus de 100 % (111 % au 12/02/2024) qui n'est pas une
-# surconsommation : ses sept lignes sont des marchés de formation du Conseil régional
-# (« Programme Bretagne Formation », « QUALIF Emploi »…), pas des opérations unitaires, à
-# une granularité très différente du reste du fichier — constat de l'issue #95 (point 2),
-# non résolu par le changement de source (seul le millésime l'a été, cf. #95 et #93).
+# Effet de granularité du fichier breton (#95, point 2), non résolu par le changement de
+# source (seul le millésime l'a été, cf. #95 et #93).
 MENTION_BRETAGNE_FSE_GRANULARITE = (
     "**Le FSE breton dépasse son enveloppe (111 % au 12/02/2024)** sans que ce soit une "
     "surconsommation : ses sept lignes sont des marchés de formation du Conseil régional "
@@ -676,11 +663,12 @@ PERIMETRE_FUSION = "_perimetre_fusion"
 
 def fusionner_ensemble_national_2014_2020(ops_synergie, ops_hors_synergie_par_region, ops_pon_fse):
     """Fusion des six sources 2014-2020 en un seul DataFrame, chaque opération taguée de
-    son périmètre final (`PERIMETRE_FUSION` : une région, ou `'national'`) — jumeau Python de
-    la vue SQL `v_perimetre_2014_2020` (`metabase/init/04_periode_2014_2020.sql`), pour le
-    périmètre agrégé « Ensemble national » de cette page (arbitrage Phase 4, issue #121).
+    son périmètre final (`PERIMETRE_FUSION` : une région, ou `'national'`) — jumeau Python du
+    mart dbt `perimetre_2014_2020` (port de l'ancienne vue SQL `v_perimetre_2014_2020`,
+    retirée par #231), pour le périmètre agrégé « Ensemble national » de cette page
+    (arbitrage Phase 4, issue #121).
 
-    Reproduit les deux mêmes règles que la fusion SQL :
+    Reproduit les deux mêmes règles que le mart :
       - **substitution** : Bretagne, Normandie et Nouvelle-Aquitaine lisent leur fichier
         régional propre (`ops_hors_synergie_par_region`, dict {région: DataFrame}, déjà
         normalisé et filtré par fonds par l'appelant) et ignorent leurs quelques lignes
@@ -691,8 +679,8 @@ def fusionner_ensemble_national_2014_2020(ops_synergie, ops_hors_synergie_par_re
         routé par `REGIONS_PON_FSE_2014_2020` (programme, pas la région portée par chaque
         ligne).
 
-    Les opérations **interrégionales** de Synergie n'y figurent pas — même choix que la vue
-    SQL, pour rester concordant avec elle (Phase 4) : ni région ni volet national à proprement
+    Les opérations **interrégionales** de Synergie n'y figurent pas — même choix que le
+    mart, pour rester concordant avec lui (Phase 4) : ni région ni volet national à proprement
     parler, leur total reste affiché séparément (page 5, section KPI) plutôt qu'assimilé à
     l'un ou l'autre.
     """
@@ -876,7 +864,7 @@ def enveloppes_ensemble_national_2014_2020(fonds_engages_par_perimetre, totaux_2
     pour que l'appelant affiche `MENTION_REACT_EU_FONDU` sur le même test qu'un périmètre
     simple. `fonds_fusionnes` porte ici les fonds fusionnés sur **au moins un** périmètre : la
     métropole fusionne, les DROM ne fusionnent pas (ils portent des opérations `FEDER REACT-EU`
-    en propre), et l'agrégat nnational doit signaler qu'une fusion a bien eu lieu quelque part.
+    en propre), et l'agrégat national doit signaler qu'une fusion a bien eu lieu quelque part.
     """
     enveloppes = defaultdict(float)
     fonds_fusionnes = set()
@@ -893,13 +881,9 @@ def enveloppes_ensemble_national_2014_2020(fonds_engages_par_perimetre, totaux_2
 def pilotage_disponible(perimetre):
     """Le pilotage a-t-il un sens sur ce périmètre ?
 
-    Jusqu'à #95 (point 3), les deux périmètres agrégés de la page (« Ensemble national » et
-    « Volet national ») en étaient exclus par construction — aucun n'avait d'engagé fusionné
-    à opposer à une enveloppe. PON FSE (Volet national) puis la fusion des trois régions
-    hors-Synergie et de PON FSE (Ensemble national, `fusionner_ensemble_national_2014_2020`,
-    arbitrage Phase 4, #121) ont comblé la pièce qui manquait à chacun : aucun périmètre
-    agrégé n'en est plus exclu par construction. `PERIMETRES_SANS_PILOTAGE` reste le seul
-    levier (vide aujourd'hui) pour une future exclusion, région ou agrégat.
+    Oui partout depuis que les périmètres agrégés ont un engagé fusionné à opposer à leur
+    enveloppe (PON FSE, #95 point 3 ; fusion de l'Ensemble national, Phase 4, #121) ;
+    `PERIMETRES_SANS_PILOTAGE`, vide, reste le levier d'une exclusion future.
     """
     return perimetre not in PERIMETRES_SANS_PILOTAGE
 
@@ -951,8 +935,8 @@ def _taux(montant_ue, depenses):
 def normaliser_operations(df, source):
     """Opérations aux libellés canoniques du dashboard.
 
-    `source` est une clé de `RENOMMAGES` (`SOURCE_2021_2027`, `SOURCE_SYNERGIE_2014_2020`,
-    `SOURCE_NORMANDIE_2014_2020`, `SOURCE_NOUVELLE_AQUITAINE_2014_2020`) — pas une période :
+    `source` est une clé de `RENOMMAGES` (une des constantes `SOURCE_*` de ce module) — pas
+    une période :
     plusieurs fichiers d'une même période peuvent avoir des libellés différents (#68, #95).
     `PERIODE_2014_2020` vaut la même chaîne que `SOURCE_SYNERGIE_2014_2020` : le fichier
     Synergie reste utilisable indifféremment sous l'un ou l'autre nom.
