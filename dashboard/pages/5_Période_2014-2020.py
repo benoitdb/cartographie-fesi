@@ -65,6 +65,7 @@ from utils.departments import (
 from utils.detail_departement import render_detail_departement
 from utils.dromcom_localisation import build_bubbles_localisation
 from utils.filters import compute_by_region, render_fonds_filter, summarize_ops
+from utils.legendes import Mention, afficher
 from utils.millesime import libelle_millesime, render_millesime
 from utils.periodes import (
     AVERTISSEMENT_PERIMETRE,
@@ -229,13 +230,13 @@ st.caption(MENTION_MONTANTS_PROGRAMMES)
 if lit_source_regionale:
     st.info(MENTION_SOURCE_REGIONALE)
 elif perimetre == ENSEMBLE_NATIONAL:
-    st.info(MENTION_ENSEMBLE_NATIONAL_FUSIONNE)
+    afficher(MENTION_ENSEMBLE_NATIONAL_FUSIONNE, st.info)
 elif perimetre == VOLET_NATIONAL and not ops_pon_fse_perimetre.empty:
-    st.info(MENTION_PON_FSE_NATIONAL)
+    afficher(MENTION_PON_FSE_NATIONAL, st.info)
 elif not ops_pon_fse_perimetre.empty:
-    st.info(MENTION_PON_FSE_REGIONAL)
+    afficher(MENTION_PON_FSE_REGIONAL, st.info)
 elif not capa["perimetre_complet"]:
-    st.warning(AVERTISSEMENT_PERIMETRE)
+    afficher(AVERTISSEMENT_PERIMETRE, st.warning)
 
 # Règles de routage (substitution, addition du PON FSE, découpage mono-région) : voir
 # la docstring d'`operations_perimetre_2014_2020`, testée dans tests/test_periodes.py.
@@ -361,12 +362,20 @@ if perimetre == ENSEMBLE_NATIONAL:
     # Pas de `.lower()` sur le libellé : il commence par le sigle « UE », qu'une
     # mise en minuscules transformerait en « montant ue programmé ».
     st.subheader(f"Répartition géographique — {libelle_montant_ue}")
-    st.caption(
-        "Le rattachement à une région vient du **libellé du programme** et non de la colonne "
-        "région, remplie à 16,4 % seulement dans cette source — les programmes d'avant la fusion "
-        "des régions de 2016 sont ramenés à leur région actuelle. Bretagne, Normandie et "
-        "Nouvelle-Aquitaine, dont l'autorité de gestion n'était pas dans Synergie, sont affichées "
-        "en gris avec leur vrai montant plutôt que quasi vides — voir la légende sous la carte."
+    afficher(
+        Mention(
+            resume=(
+                "Région déduite du **libellé du programme** ; Bretagne, Normandie et Nouvelle-Aquitaine, "
+                "lues depuis leur propre fichier, sont en gris."
+            ),
+            detail=(
+                "Le rattachement à une région vient du **libellé du programme** et non de la colonne "
+                "région, remplie à 16,4 % seulement dans cette source — les programmes d'avant la fusion "
+                "des régions de 2016 sont ramenés à leur région actuelle. Bretagne, Normandie et "
+                "Nouvelle-Aquitaine, dont l'autorité de gestion n'était pas dans Synergie, sont affichées "
+                "en gris avec leur vrai montant plutôt que quasi vides — voir la légende sous la carte."
+            ),
+        )
     )
 
     # Bretagne, Normandie et Nouvelle-Aquitaine sortent de la trace bleue pour une trace à
@@ -398,15 +407,19 @@ if perimetre == ENSEMBLE_NATIONAL:
                 "<extra></extra>"
             ),
         )
+        montants_hors_synergie = " · ".join(
+            f"{region} {_fmt_millions(v['montant_ue_total'])}" + (f" ({v['millesime']})" if v["millesime"] else "")
+            for region, v in regions_hors_synergie.items()
+        )
         legendes_hors_synergie.append(
-            "En gris, hors extraction Synergie, montant de leur propre fichier "
-            "régional plutôt que le sous-comptage Synergie — mais un millésime propre à "
-            "chacune, non comparable terme à terme au bleu ci-dessus : "
-            + " · ".join(
-                f"{region} {_fmt_millions(v['montant_ue_total'])}" + (f" ({v['millesime']})" if v["millesime"] else "")
-                for region, v in regions_hors_synergie.items()
+            Mention(
+                resume=f"En gris, lues depuis leur propre fichier régional : {montants_hors_synergie}.",
+                detail=(
+                    "En gris, hors extraction Synergie, montant de leur propre fichier "
+                    "régional plutôt que le sous-comptage Synergie — mais un millésime propre à "
+                    f"chacune, non comparable terme à terme au bleu ci-dessus : {montants_hors_synergie}."
+                ),
             )
-            + "."
         )
         dossiers_sans_fonds = {region: v for region, v in regions_hors_synergie.items() if v["count_sans_fonds"]}
         if dossiers_sans_fonds:
@@ -561,20 +574,26 @@ else:
         depts_perimetre = {code for code, r in DEPT_TO_REGION.items() if r == perimetre}
         hors_perimetre = df_region_dept["dept"].notna() & ~df_region_dept["dept"].isin(depts_perimetre)
         part_hors_perimetre = hors_perimetre.sum() / len(df_region_dept) if len(df_region_dept) else 0
-        st.caption(
-            "Origine du rattachement : "
-            + " · ".join(f"{source} : {part:.0%}" for source, part in couverture_dept.items() if part >= 0.005)
-            + ". La colonne « Département de l'opération » est peu renseignée sur cette "
-            "période : l'essentiel du rattachement fiable vient du champ Zone (lieu du "
-            "projet, comme le département déclaré dans la source), le reste étant **approché** depuis le code "
-            "postal du bénéficiaire, puis depuis son nom — le siège du bénéficiaire, donc, "
-            "et pas nécessairement le lieu du projet. "
-            + (
-                f"{part_hors_perimetre:.0%} des opérations pointent vers un département situé "
-                f"hors de {perimetre} (ligne « Hors périmètre » du tableau et liste ci-dessous) — le rattachement "
-                "régional reste fiable, seul le département est en cause."
-                if hors_perimetre.any()
-                else ""
+        origine_rattachement = " · ".join(
+            f"{source} : {part:.0%}" for source, part in couverture_dept.items() if part >= 0.005
+        )
+        afficher(
+            Mention(
+                resume=f"Origine du rattachement : {origine_rattachement}.",
+                detail=(
+                    "La colonne « Département de l'opération » est peu renseignée sur cette "
+                    "période : l'essentiel du rattachement fiable vient du champ Zone (lieu du "
+                    "projet, comme le département déclaré dans la source), le reste étant **approché** depuis le code "
+                    "postal du bénéficiaire, puis depuis son nom — le siège du bénéficiaire, donc, "
+                    "et pas nécessairement le lieu du projet. "
+                    + (
+                        f"{part_hors_perimetre:.0%} des opérations pointent vers un département situé "
+                        f"hors de {perimetre} (ligne « Hors périmètre » du tableau et liste ci-dessous) — le "
+                        "rattachement régional reste fiable, seul le département est en cause."
+                        if hors_perimetre.any()
+                        else ""
+                    )
+                ),
             )
         )
 
@@ -805,7 +824,7 @@ with tab_pilotage:
     # perimetre_pilotable calculé une fois, juste avant les onglets (voir le commentaire
     # à cet endroit pour le détail des cas masqués — #95).
     if not perimetre_pilotable:
-        st.info(MENTION_PILOTAGE_MASQUE)
+        afficher(MENTION_PILOTAGE_MASQUE, st.info)
     else:
         # enveloppes_perimetre, cle_enveloppe et fonds_fusionnes sont calculés une fois,
         # juste avant les onglets (partagés avec la Vue d'ensemble).
@@ -843,13 +862,13 @@ with tab_pilotage:
                 reserve_methodo=MENTION_PROVENANCE_ENVELOPPES,
                 mention_depassement=MENTION_DEPASSEMENT_2014_2020,
             )
-            st.caption(MENTION_FONDS_HORS_RAPPROCHEMENT)
+            afficher(MENTION_FONDS_HORS_RAPPROCHEMENT)
             if fonds_fusionnes:
                 st.caption(MENTION_REACT_EU_FONDU)
             if perimetre == "Bretagne" and "FSE" in fonds_rapprochables:
                 st.caption(MENTION_BRETAGNE_FSE_GRANULARITE)
             if perimetre == "Martinique" and "IEJ" in fonds_rapprochables:
-                st.caption(MENTION_MARTINIQUE_IEJ_FONDU)
+                afficher(MENTION_MARTINIQUE_IEJ_FONDU)
 
             detail_react_eu = load_programme_detail_2014_2020()
             part_react_eu_brut = detail_react_eu["react_eu"].get(cle_enveloppe, {})
@@ -931,9 +950,15 @@ with tab_audit:
     if TAUX_COFINANCEMENT_DIVERGENT in df_ops.columns:
         divergentes = df_ops[df_ops[TAUX_COFINANCEMENT_DIVERGENT].fillna(False)]
         if len(divergentes):
-            legende_taux += "\n\n" + MENTION_TAUX_DECLARE_DIVERGENT.format(
-                n=_fmt_entier(len(divergentes)),
-                montant=_fmt_millions(divergentes[MONTANT].sum()),
+            n_divergentes = _fmt_entier(len(divergentes))
+            legende_taux = Mention(
+                resume=f"{legende_taux.resume} Taux déclaré divergent du recalculé sur {n_divergentes} opération(s).",
+                detail=legende_taux.detail
+                + "\n\n"
+                + MENTION_TAUX_DECLARE_DIVERGENT.format(
+                    n=n_divergentes,
+                    montant=_fmt_millions(divergentes[MONTANT].sum()),
+                ),
             )
     render_taux_cofinancement(df_ops, legende_taux)
 
@@ -977,7 +1002,7 @@ with tab_audit:
             "Contrairement à la carte et au classement de la Vue d'ensemble, ce décompte "
             "part de la fusion des six sources, PO FSE État des DROM compris."
         )
-        st.caption(MENTION_PLAFOND_PAR_AXE)
+        afficher(MENTION_PLAFOND_PAR_AXE)
         tableau_plafonds = synthese_2014_2020.assign(
             Plafond=[
                 f"{haut:.0%}" if bas == haut else f"{bas:.0%}-{haut:.0%}"
@@ -1033,7 +1058,7 @@ with tab_audit:
         depassements = detect_cofinancement_superieur_plafond(df_plafonnees, plafond_max)
         st.caption(f"{_fmt_entier(len(depassements))} opération(s) au taux supérieur à {plafond_max:.0%}.")
         if len(depassements):
-            st.caption(MENTION_PLAFOND_PAR_AXE)
+            afficher(MENTION_PLAFOND_PAR_AXE)
         if len(depassements):
             st.dataframe(
                 style_categorical_columns(

@@ -14,6 +14,7 @@ from utils.analyses_controle import (
     taux_col_config,
 )
 from utils.cofinancement import plafond_categorie
+from utils.legendes import Mention, afficher
 from utils.plot_style import style_hover
 from utils.retour_experience import RETOUR_EXPERIENCE_ANCT, SOURCE_ANCT
 from utils.stats import (
@@ -82,12 +83,17 @@ def render_region_ensemble(region_ops, region_label, fonds_breakdown_df=None, ke
             build_cumulative_curve(region_ops, color_map=FONDS_COLORS, totaux_ref=programme_totals, mode=mode_courbe_val),
             width='stretch',
         )
-        st.caption(
-            "Engagement UE cumulé dans le temps. Basé sur la date de début de l'opération — environ 60% "
-            "des dates sont arrondies au 1ᵉʳ janvier (date administrative plutôt qu'une date de démarrage "
-            "précise), d'où des paliers plutôt qu'une progression lissée. Cliquer sur un fonds dans la "
-            "légende pour l'isoler ou le masquer. En mode %, seuls les fonds avec une enveloppe programmée "
-            "connue sont affichés."
+        afficher(
+            Mention(
+                resume="Engagement UE cumulé dans le temps, par date de début d'opération.",
+                detail=(
+                    "Engagement UE cumulé dans le temps. Basé sur la date de début de l'opération — environ 60% "
+                    "des dates sont arrondies au 1ᵉʳ janvier (date administrative plutôt qu'une date de démarrage "
+                    "précise), d'où des paliers plutôt qu'une progression lissée. Cliquer sur un fonds dans la "
+                    "légende pour l'isoler ou le masquer. En mode %, seuls les fonds avec une enveloppe programmée "
+                    "connue sont affichés."
+                ),
+            )
         )
 
     df_region_ops = region_ops.copy()

@@ -14,6 +14,7 @@ sont celles d'avant l'extraction, pour ne pas réinitialiser les choix de l'util
 
 import streamlit as st
 
+from utils.legendes import Mention, afficher
 from utils.stats import (
     build_boxplot,
     build_histogram,
@@ -100,7 +101,7 @@ def render_taux_cofinancement(df_ops, caption, plafond=None):
     """Tableau des taux par fonds. Avec `plafond` (périmètre d'une seule catégorie de région),
     ajoute l'écart du taux moyen à ce plafond."""
     st.markdown("**Taux de cofinancement UE**")
-    st.caption(caption)
+    afficher(caption)
     cofinancement_fonds = compute_cofinancement_table(df_ops, FONDS).rename(
         columns={"taux_moyen": "Taux moyen", "taux_median": "Taux médian", "count": "Nb projets"}
     )
@@ -165,13 +166,21 @@ def render_dispersion(df_ops, key_suffix, par_objectif=True):
     par_objectif=False retire la boîte par objectif stratégique : 2014-2020 n'a pas de
     dimension thématique (#82), et un bloc sans équivalent disparaît plutôt que de
     s'afficher vide (#83)."""
-    st.caption(
-        "La médiane et l'écart-type mesurent la dispersion des montants au sein d'un groupe. Le "
-        "coefficient de variation (écart-type / médiane) rend cette dispersion comparable entre "
-        "groupes de tailles très différentes. La concentration indique la part du montant total "
-        "portée par les 10% de projets les plus importants du groupe. Chaque boîte à moustaches "
-        "représente la médiane et l'écart interquartile (IQR) ; les points au-delà des moustaches "
-        "sont les opérations à montant atypique."
+    afficher(
+        Mention(
+            resume=(
+                "Dispersion des montants par groupe : médiane, écart-type, coefficient de variation, et "
+                "part du montant portée par les 10 % de projets les plus importants."
+            ),
+            detail=(
+                "La médiane et l'écart-type mesurent la dispersion des montants au sein d'un groupe. Le "
+                "coefficient de variation (écart-type / médiane) rend cette dispersion comparable entre "
+                "groupes de tailles très différentes. La concentration indique la part du montant total "
+                "portée par les 10% de projets les plus importants du groupe. Chaque boîte à moustaches "
+                "représente la médiane et l'écart interquartile (IQR) ; les points au-delà des moustaches "
+                "sont les opérations à montant atypique."
+            ),
+        )
     )
     echelle_box = st.radio(
         "Échelle des boîtes à moustaches", ["Logarithmique", "Linéaire"], horizontal=True, key=f"echelle_box{key_suffix}"

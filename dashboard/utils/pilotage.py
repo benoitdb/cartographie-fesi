@@ -2,6 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from utils.legendes import afficher
 from utils.plot_style import style_hover
 
 # Bornes de la programmation 2021-2027, pour un rythme linéaire de référence (build_trajectoire).
@@ -93,7 +94,7 @@ def render_kpi_pilotage(df_fonds_pilotage, montant_programme, montant_engage, ft
     with col3:
         with st.container(border=True):
             st.markdown(f"**Reste à engager (est.) :** {reste / 1e6:,.1f} M€".replace(",", " "))
-    st.caption(reserve_methodo or RESERVE_METHODO)
+    afficher(reserve_methodo or RESERVE_METHODO)
 
     depassement_present = False
     fonds_cols = st.columns(len(df_fonds_pilotage))
@@ -121,7 +122,7 @@ def render_kpi_pilotage(df_fonds_pilotage, montant_programme, montant_engage, ft
                 else:
                     st.caption(" ")
     if depassement_present:
-        st.caption(mention_depassement or FSE_DEPASSEMENT_DETAIL)
+        afficher(mention_depassement or FSE_DEPASSEMENT_DETAIL)
     if assistance_technique:
         detail_at = ", ".join(f"{f} {v / 1e6:,.1f} M€".replace(",", " ") for f, v in assistance_technique.items())
         st.caption(

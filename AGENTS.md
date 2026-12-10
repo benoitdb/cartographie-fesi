@@ -561,7 +561,12 @@ couleur sur toutes les pages.
   `st.fragment` avec une clé de widget propre à la dimension qui varie ;
 - `ProgressColumn` : garder `max_value` par `if len(df) else 1` (table vide) ;
 - découpage métier d'une page qui a son propre sélecteur : `st.tabs` dans la
-  page, pas une navigation entre pages.
+  page, pas une navigation entre pages ;
+- légende ou mention de plus de 60 mots : une `Mention` (`utils/legendes.py`,
+  issue #122), une phrase visible et le détail dans un bloc « Méthode » replié,
+  affichée par `afficher()`. `tests/test_legendes.py` vérifie les constantes de
+  `periodes` et `pilotage` ; les réserves que ce fichier impose d'afficher en
+  entier (`RESERVE_METHODO`, `MENTION_PROVENANCE_ENVELOPPES`) ne se plient pas.
 
 **Poste** : après une modification d'un module de `dashboard/utils/`, redémarrer
 complètement Streamlit — le rechargement à chaud ne suit que les scripts de page.

@@ -14,6 +14,7 @@ l'annotation de carte.
 import streamlit as st
 
 from utils.departments import DEPT_TO_REGION, build_department_choropleth, tableau_departements
+from utils.legendes import Mention, afficher
 from utils.plot_style import MAP_CONFIG, build_standalone_colorbar
 from utils.table_style import text_widths
 from utils.themes import FONDS_COLORS, style_categorical_columns
@@ -72,13 +73,21 @@ def render_detail_departement(df_dept, region, annotation=None, metriques_non_re
     depts_region = {code for code, r in DEPT_TO_REGION.items() if r == region}
     hors_region = df_dept["dept"].notna() & ~df_dept["dept"].isin(depts_region)
     st.subheader("Opérations rattachées à un département hors de la région")
-    st.caption(
-        f"Ces opérations sont bien attribuées à {region} (donnée fiable), mais leur département "
-        "assigné appartient à une autre région — soit un projet réalisé hors de "
-        f"{region} par un porteur qui y a son siège, soit, pour les cas approchés, le siège du "
-        "bénéficiaire situé ailleurs que le lieu de réalisation du projet. Elles sont incluses dans "
-        "tous les totaux de la région affichés sur cette page, absentes de la carte, et regroupées "
-        "dans la ligne « Hors périmètre » du tableau ci-dessus."
+    afficher(
+        Mention(
+            resume=(
+                f"Opérations attribuées à {region} mais rattachées à un département d'une autre région : "
+                "comptées dans les totaux, absentes de la carte."
+            ),
+            detail=(
+                f"Ces opérations sont bien attribuées à {region} (donnée fiable), mais leur département "
+                "assigné appartient à une autre région — soit un projet réalisé hors de "
+                f"{region} par un porteur qui y a son siège, soit, pour les cas approchés, le siège du "
+                "bénéficiaire situé ailleurs que le lieu de réalisation du projet. Elles sont incluses dans "
+                "tous les totaux de la région affichés sur cette page, absentes de la carte, et regroupées "
+                "dans la ligne « Hors périmètre » du tableau ci-dessus."
+            ),
+        )
     )
     df_hors_region = df_dept[hors_region].copy()
     df_hors_region["Région du département"] = df_hors_region["dept"].map(DEPT_TO_REGION)

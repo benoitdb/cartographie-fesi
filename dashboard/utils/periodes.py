@@ -50,6 +50,8 @@ from collections import defaultdict
 
 import pandas as pd
 
+from utils.legendes import Mention
+
 PERIODE_2021_2027 = "2021-2027"
 PERIODE_2014_2020 = "2014-2020"
 
@@ -307,13 +309,20 @@ MENTION_MONTANTS_PROGRAMMES = (
     "comparent pas terme à terme."
 )
 
-AVERTISSEMENT_PERIMETRE = (
-    "**Périmètre incomplet.** Ce fichier est l'extraction Synergie : quatre autorités "
-    "de gestion n'utilisaient pas SynergieCDM et n'y figurent qu'à la marge — programme "
-    "opérationnel national FSE, Nouvelle-Aquitaine, Bretagne, Normandie. Leurs données "
-    "sont publiées à part et consultables sur la page « Validation de la source », mais "
-    "ne sont pas fusionnées ici. Les totaux par région, et toute comparaison "
-    "entre régions ou entre périodes, sous-comptent donc ces quatre périmètres."
+AVERTISSEMENT_PERIMETRE = Mention(
+    resume=(
+        "**Périmètre incomplet.** Quatre autorités de gestion n'utilisaient pas "
+        "SynergieCDM et sont sous-comptées ici : programme opérationnel national FSE, "
+        "Nouvelle-Aquitaine, Bretagne, Normandie."
+    ),
+    detail=(
+        "Ce fichier est l'extraction Synergie : quatre autorités de gestion n'utilisaient"
+        " pas SynergieCDM et n'y figurent qu'à la marge — programme opérationnel national"
+        " FSE, Nouvelle-Aquitaine, Bretagne, Normandie. Leurs données sont publiées à "
+        "part et consultables sur la page « Validation de la source », mais ne sont pas "
+        "fusionnées ici. Les totaux par région, et toute comparaison entre régions ou "
+        "entre périodes, sous-comptent donc ces quatre périmètres."
+    ),
 )
 
 # Contrairement à `AVERTISSEMENT_PERIMETRE` ci-dessus (qui vaut pour une région ou un
@@ -322,18 +331,24 @@ AVERTISSEMENT_PERIMETRE = (
 # et les deux réserves qui restent malgré tout (décision explicite du 2 sept. 2026, pas
 # masquées pour un risque non quantifié, cf. issue #121) : un total fiable, deux nuances
 # à lire avant de s'appuyer sur les métriques par opération ou sur une lecture instantanée.
-MENTION_ENSEMBLE_NATIONAL_FUSIONNE = (
-    "**Périmètre fusionné, deux réserves à connaître.** Contrairement au reste de cette "
-    "page, les quatre sources hors-Synergie sont ici additionnées à Synergie : "
-    "le montant total et l'engagé par fonds ci-dessous couvrent les six sources sans "
-    "double-comptage (vérifié). Deux nuances subsistent : "
-    "Bretagne compte ses opérations en marchés de formation regroupés plutôt qu'en dossiers "
-    "individuels (le nombre de projets et le montant moyen y sont donc moins comparables aux "
-    "autres régions — même granularité que sur le FSE breton en Pilotage) ; les six sources "
-    "ont été extraites à des dates différentes (2023 à 2026), donc ce total mélange des photos "
-    "prises à des moments différents. La carte et le classement par région plus bas restent "
-    "sur le même périmètre que le reste de la page (substitution des trois régions, sans le "
-    "PON FSE)."
+MENTION_ENSEMBLE_NATIONAL_FUSIONNE = Mention(
+    resume=(
+        "**Périmètre fusionné, deux réserves à connaître.** Les six sources sont "
+        "additionnées sans double-comptage ; Bretagne y compte des marchés regroupés, et "
+        "les extractions datent de 2023 à 2026."
+    ),
+    detail=(
+        "Contrairement au reste de cette page, les quatre sources hors-Synergie sont ici "
+        "additionnées à Synergie : le montant total et l'engagé par fonds ci-dessous "
+        "couvrent les six sources sans double-comptage (vérifié). Deux nuances subsistent"
+        " : Bretagne compte ses opérations en marchés de formation regroupés plutôt qu'en"
+        " dossiers individuels (le nombre de projets et le montant moyen y sont donc "
+        "moins comparables aux autres régions — même granularité que sur le FSE breton en"
+        " Pilotage) ; les six sources ont été extraites à des dates différentes (2023 à "
+        "2026), donc ce total mélange des photos prises à des moments différents. La "
+        "carte et le classement par région plus bas restent sur le même périmètre que le "
+        "reste de la page (substitution des trois régions, sans le PON FSE)."
+    ),
 )
 
 # À afficher **à la place** d'AVERTISSEMENT_PERIMETRE sur Normandie et Nouvelle-Aquitaine
@@ -374,16 +389,24 @@ EXPLICATIONS_ABSENCES = {
 # référence. Ce n'est pas une capacité manquante — les plafonds sont bien appliqués depuis
 # #81 — mais deux propriétés de la période qui ne disparaîtront pas : le découpage des
 # régions n'est plus celui d'aujourd'hui, et REACT-EU a son propre régime.
-MENTION_PLAFONDS_PERIODE = (
-    "Les plafonds affichés sont ceux de la période (règlement 1303/2013, art. 120 §3 : "
-    "85 % en région moins développée, 60 % en transition, 50 % en région plus développée), "
-    "rattachés à la catégorie **de l'époque** de chaque région (décision d'exécution "
-    "2014/99/UE), et non à celle de 2021-2027 qui n'est pas transposable.\n\n"
-    "Trois fonds en sont **exclus**, chacun relevant d'un autre régime : **FEDER REACT-EU** "
-    "(jusqu'à 100 % par dérogation, règlement 2020/2221 art. 92 ter §12), **IEJ** (l'art. 120 "
-    "§3 relève lui-même le plafond des axes mettant en œuvre l'Initiative pour l'emploi des "
-    "jeunes) et **FEAD**, qui n'est pas un Fonds ESI mais un transfert hors enveloppe "
-    "structurelle (art. 94), régi par le règlement 223/2014."
+MENTION_PLAFONDS_PERIODE = Mention(
+    resume=(
+        "Plafonds de la période : 85 %, 60 % ou 50 % selon la catégorie de la région à "
+        "l'époque ; le FEDER REACT-EU, l'IEJ et le FEAD en sont exclus."
+    ),
+    detail=(
+        "Les plafonds affichés sont ceux de la période (règlement 1303/2013, art. 120 §3 "
+        ": 85 % en région moins développée, 60 % en transition, 50 % en région plus "
+        "développée), rattachés à la catégorie **de l'époque** de chaque région (décision"
+        " d'exécution 2014/99/UE), et non à celle de 2021-2027 qui n'est pas "
+        "transposable.\n\n"
+        "Trois fonds en sont **exclus**, chacun relevant d'un autre régime : **FEDER "
+        "REACT-EU** (jusqu'à 100 % par dérogation, règlement 2020/2221 art. 92 ter §12), "
+        "**IEJ** (l'art. 120 §3 relève lui-même le plafond des axes mettant en œuvre "
+        "l'Initiative pour l'emploi des jeunes) et **FEAD**, qui n'est pas un Fonds ESI "
+        "mais un transfert hors enveloppe structurelle (art. 94), régi par le règlement "
+        "223/2014."
+    ),
 )
 
 MENTION_TAUX_DECLARE_DIVERGENT = (
@@ -397,12 +420,18 @@ MENTION_TAUX_DECLARE_DIVERGENT = (
 # Pourquoi un taux au-dessus du plafond n'est pas, en soi, une irrégularité. À afficher avec
 # tout décompte de dépassements : le plafond se fixe par axe prioritaire, pas par opération,
 # et le fichier ne porte pas l'axe.
-MENTION_PLAFOND_PAR_AXE = (
-    "Un taux supérieur au plafond de la catégorie ne signale pas une irrégularité : "
-    "l'article 120 fixe le plafond **par axe prioritaire**, pas par opération, et le majore "
-    "de **dix points** quand un axe est entièrement mis en œuvre par instruments financiers "
-    "ou par développement local (§5). Le fichier ne portant pas l'axe prioritaire, l'écart "
-    "est un point à expliquer, pas un constat."
+MENTION_PLAFOND_PAR_AXE = Mention(
+    resume=(
+        "Un taux supérieur au plafond de la catégorie ne signale pas une irrégularité : "
+        "le plafond se fixe par axe prioritaire, que le fichier ne porte pas."
+    ),
+    detail=(
+        "Un taux supérieur au plafond de la catégorie ne signale pas une irrégularité : "
+        "l'article 120 fixe le plafond **par axe prioritaire**, pas par opération, et le "
+        "majore de **dix points** quand un axe est entièrement mis en œuvre par "
+        "instruments financiers ou par développement local (§5). Le fichier ne portant "
+        "pas l'axe prioritaire, l'écart est un point à expliquer, pas un constat."
+    ),
 )
 
 # --- Pilotage 2014-2020 (issue #93) -------------------------------------------
@@ -422,26 +451,40 @@ MENTION_PROVENANCE_ENVELOPPES = (
 
 # Trois particularités de fonds, à porter là où les cards par fonds s'affichent : sans
 # elles, un fonds absent du bloc se lit comme un oubli et l'IEJ comme une anomalie.
-MENTION_FONDS_HORS_RAPPROCHEMENT = (
-    "**Deux fonds engagés n'ont pas d'enveloppe en face** et sont donc absents de ce bloc, "
-    "plutôt qu'affichés à zéro : le **FEAD**, qui n'est pas un Fonds ESI mais un transfert "
-    "hors enveloppe structurelle (art. 94, règlement 223/2014), absent de l'Accord ; et le "
-    "**FEDER-FSE**, qui n'est pas un fonds mais le libellé porté par les opérations du "
-    "programme national d'assistance technique Europ'Act.\n\n"
-    "L'**IEJ**, lui, est compté pour sa ressource entière : l'Accord n'inscrit sur sa ligne "
-    "que l'allocation spécifique (471,5 M€ au national), la contrepartie FSE de montant "
-    "équivalent (473,2 M€) étant portée par la ligne FSE. Une opération IEJ consomme les "
-    "deux ; l'enveloppe FSE est donc diminuée d'autant, pour ne rien compter deux fois."
+MENTION_FONDS_HORS_RAPPROCHEMENT = Mention(
+    resume=(
+        "**Deux fonds engagés n'ont pas d'enveloppe en face** (FEAD, FEDER-FSE) et sont "
+        "absents de ce bloc ; l'IEJ est compté pour sa ressource entière."
+    ),
+    detail=(
+        "**Deux fonds engagés n'ont pas d'enveloppe en face** et sont donc absents de ce "
+        "bloc, plutôt qu'affichés à zéro : le **FEAD**, qui n'est pas un Fonds ESI mais "
+        "un transfert hors enveloppe structurelle (art. 94, règlement 223/2014), absent "
+        "de l'Accord ; et le **FEDER-FSE**, qui n'est pas un fonds mais le libellé porté "
+        "par les opérations du programme national d'assistance technique Europ'Act.\n\n"
+        "L'**IEJ**, lui, est compté pour sa ressource entière : l'Accord n'inscrit sur sa"
+        " ligne que l'allocation spécifique (471,5 M€ au national), la contrepartie FSE "
+        "de montant équivalent (473,2 M€) étant portée par la ligne FSE. Une opération "
+        "IEJ consomme les deux ; l'enveloppe FSE est donc diminuée d'autant, pour ne rien"
+        " compter deux fois."
+    ),
 )
 
 # Pourquoi un dépassement ne se lit pas ici comme en 2021-2027 : la période est close, et
 # ses maquettes ont été révisées en cours de route.
-MENTION_DEPASSEMENT_2014_2020 = (
-    "Un taux au-delà de 100 % ne signale pas une surconsommation : la programmation est "
-    "close et les maquettes ont été révisées en cours de période, quand les dotations "
-    "affichées ici sont celles de l'Accord de 2019 pour tout ce qui n'est pas REACT-EU. "
-    "Le rapport d'évaluation ANCT relève d'ailleurs 16 programmes sur 25 dont les montants "
-    "REACT-EU FEDER certifiés atteignent ou dépassent leur maquette."
+MENTION_DEPASSEMENT_2014_2020 = Mention(
+    resume=(
+        "Un taux au-delà de 100 % ne signale pas une surconsommation : la programmation "
+        "est close, et ses maquettes ont été révisées en cours de période."
+    ),
+    detail=(
+        "Un taux au-delà de 100 % ne signale pas une surconsommation : la programmation "
+        "est close et les maquettes ont été révisées en cours de période, quand les "
+        "dotations affichées ici sont celles de l'Accord de 2019 pour tout ce qui n'est "
+        "pas REACT-EU. Le rapport d'évaluation ANCT relève d'ailleurs 16 programmes sur "
+        "25 dont les montants REACT-EU FEDER certifiés atteignent ou dépassent leur "
+        "maquette."
+    ),
 )
 
 # Bretagne en est sortie à son tour (issue #95) : depuis l'export officiel
@@ -457,15 +500,22 @@ MENTION_DEPASSEMENT_2014_2020 = (
 # de référence (elle est transcrite) mais un engagé comparable. Reprise suivie en #95.
 PERIMETRES_SANS_PILOTAGE = frozenset()
 
-MENTION_PILOTAGE_MASQUE = (
-    "**Pas de taux de consommation sur ce périmètre.** Son enveloppe programmée est connue, "
-    "mais l'engagé qu'on lui opposerait vient de l'extraction Synergie, qui ne couvre pas "
-    "cette région — son fichier régional propre n'a pas pu être chargé sur ce "
-    "poste (repli, pas une donnée absente) : un taux calculé sur le seul sous-comptage "
-    "Synergie afficherait une donnée manquante comme une sous-consommation. Les deux "
-    "périmètres agrégés de la page (« Ensemble national », « Volet national ») ne dépendent "
-    "plus de cette seule région : ils restent pilotables même quand elle manque, en repli sur "
-    "son sous-comptage Synergie comme partout ailleurs sur cette page)."
+MENTION_PILOTAGE_MASQUE = Mention(
+    resume=(
+        "**Pas de taux de consommation sur ce périmètre.** Son fichier régional n'a pas "
+        "pu être chargé : un taux sur le seul sous-comptage Synergie ferait lire une "
+        "donnée manquante comme une sous-consommation."
+    ),
+    detail=(
+        "Son enveloppe programmée est connue, mais l'engagé qu'on lui opposerait vient de"
+        " l'extraction Synergie, qui ne couvre pas cette région — son fichier régional "
+        "propre n'a pas pu être chargé sur ce poste (repli, pas une donnée absente) : un "
+        "taux calculé sur le seul sous-comptage Synergie afficherait une donnée manquante"
+        " comme une sous-consommation. Les deux périmètres agrégés de la page (« Ensemble"
+        " national », « Volet national ») ne dépendent plus de cette seule région : ils "
+        "restent pilotables même quand elle manque, en repli sur son sous-comptage "
+        "Synergie comme partout ailleurs sur cette page."
+    ),
 )
 
 # Bretagne FSE affiche un taux au-dessus de 100 % (111 % au 12/02/2024) qui n'est pas une
@@ -490,13 +540,18 @@ MENTION_BRETAGNE_FSE_GRANULARITE = (
 # fusionner_enveloppes_sans_libelle (#96), impossible de séparer les deux moitiés dans
 # l'engagé : la ventilation ne vit que côté maquette. Documenté, pas corrigé — une
 # répartition 50/50 par opération serait une hypothèse non vérifiable depuis Synergie.
-MENTION_MARTINIQUE_IEJ_FONDU = (
-    "**L'IEJ martiniquais affiche 0 % de consommation, mais ce n'est pas un fait réel.** "
-    "Le programme opérationnel confirme que l'axe dédié (Tableau 18b) est bien programmé "
-    "(5,0 M€ combinés FSE + IEJ), et une opération Synergie (« Dispositif Atout Inclusion », "
-    "5 023 390 €) correspond à l'euro près à ce montant — mais elle est étiquetée `FSE` en "
-    "totalité, sans distinguer la part IEJ. Impossible de séparer les deux moitiés depuis "
-    "les seules données engagées."
+MENTION_MARTINIQUE_IEJ_FONDU = Mention(
+    resume=(
+        "**L'IEJ martiniquais affiche 0 % de consommation, mais ce n'est pas un fait "
+        "réel.** Sa part est étiquetée FSE dans Synergie."
+    ),
+    detail=(
+        "Le programme opérationnel confirme que l'axe dédié (Tableau 18b) est bien "
+        "programmé (5,0 M€ combinés FSE + IEJ), et une opération Synergie (« Dispositif "
+        "Atout Inclusion », 5 023 390 €) correspond à l'euro près à ce montant — mais "
+        "elle est étiquetée `FSE` en totalité, sans distinguer la part IEJ. Impossible de"
+        " séparer les deux moitiés depuis les seules données engagées."
+    ),
 )
 
 # Où router chaque programme du fichier PON FSE (issue #95, point 3) : région pour les cinq
@@ -526,23 +581,37 @@ REGIONS_PON_FSE_2014_2020 = {
     "PO Mayotte": "Mayotte",
 }
 
-MENTION_PON_FSE_REGIONAL = (
-    "**Le FSE État de ce territoire vient d'un second fichier**, le programme opérationnel "
-    "national FSE (hors Synergie) : son PO FSE État propre à ce territoire, fusionné "
-    "aux opérations Synergie affichées ici. Ce fichier ne porte pas de date de "
-    "programmation : ses opérations comptent dans les totaux et le taux de consommation "
-    "ci-dessous, mais **pas** dans la courbe de trajectoire, qui n'affiche donc que la part "
-    "Synergie de l'engagé."
+MENTION_PON_FSE_REGIONAL = Mention(
+    resume=(
+        "**Le FSE État de ce territoire vient d'un second fichier**, le programme "
+        "opérationnel national FSE : compté dans les totaux et le taux, pas dans la "
+        "courbe de trajectoire."
+    ),
+    detail=(
+        "**Le FSE État de ce territoire vient d'un second fichier**, le programme "
+        "opérationnel national FSE (hors Synergie) : son PO FSE État propre à ce "
+        "territoire, fusionné aux opérations Synergie affichées ici. Ce fichier ne porte "
+        "pas de date de programmation : ses opérations comptent dans les totaux et le "
+        "taux de consommation ci-dessous, mais **pas** dans la courbe de trajectoire, qui"
+        " n'affiche donc que la part Synergie de l'engagé."
+    ),
 )
 
-MENTION_PON_FSE_NATIONAL = (
-    "**Ce périmètre inclut le programme opérationnel national FSE et le PO IEJ national** "
-    "(hors Synergie) : leur dotation dans l'Accord de partenariat est une ligne "
-    "nationale unique, comparée ici à l'ensemble de leur engagé plutôt qu'à une part par "
-    "région — même si beaucoup de leurs opérations ont, individuellement, une région "
-    "d'exécution connue. Ce fichier ne porte pas de date de "
-    "programmation : ses opérations comptent dans les totaux et le taux de consommation "
-    "ci-dessous, mais **pas** dans la courbe de trajectoire."
+MENTION_PON_FSE_NATIONAL = Mention(
+    resume=(
+        "**Ce périmètre inclut le programme opérationnel national FSE et le PO IEJ "
+        "national**, comparés à leur dotation nationale unique ; ils ne figurent pas dans"
+        " la courbe de trajectoire."
+    ),
+    detail=(
+        "**Ce périmètre inclut le programme opérationnel national FSE et le PO IEJ "
+        "national** (hors Synergie) : leur dotation dans l'Accord de partenariat est une "
+        "ligne nationale unique, comparée ici à l'ensemble de leur engagé plutôt qu'à une"
+        " part par région — même si beaucoup de leurs opérations ont, individuellement, "
+        "une région d'exécution connue. Ce fichier ne porte pas de date de programmation "
+        ": ses opérations comptent dans les totaux et le taux de consommation ci-dessous,"
+        " mais **pas** dans la courbe de trajectoire."
+    ),
 )
 
 
