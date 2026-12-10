@@ -14,6 +14,7 @@ import plotly.express as px
 import streamlit as st
 
 from utils.data_loader import load_dromcom_geojson
+from utils.legendes import afficher
 from utils.plot_style import (
     MAP_CONFIG,
     build_standalone_colorbar,
@@ -88,7 +89,7 @@ def render_carte_nationale(
                 fig.add_trace(trace_supplementaire)
             st.plotly_chart(_mettre_en_forme(fig, height=480), width='stretch', config=MAP_CONFIG)
         for legende in legendes_metropole:
-            st.caption(legende)
+            afficher(legende)
 
     with col_dromcom:
         st.markdown("**DROM-COM**")

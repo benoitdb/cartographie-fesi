@@ -25,6 +25,7 @@ from utils.filters import (
     render_fonds_filter,
     summarize_ops,
 )
+from utils.legendes import Mention, afficher
 from utils.millesime import render_millesime
 from utils.pilotage import build_ranking_programme_vs_engage, build_trajectoire, render_kpi_pilotage
 from utils.plot_style import MAP_CONFIG
@@ -235,26 +236,44 @@ with tab_ensemble:
         hors_region = df_region_dept["dept"].notna() & ~df_region_dept["dept"].isin(depts_region)
         part_hors_region = hors_region.sum() / len(df_region_dept) if len(df_region_dept) else 0
 
-        st.caption(
-            f"Rattachement département : {coverage['opération']:.0%} via le département déclaré dans la source (fiable), "
-            f"{coverage['zone']:.0%} via le champ Zone (fiable aussi — lieu du projet, comme le "
-            f"département déclaré), {coverage['approximé']:.0%} approximé via le code postal du bénéficiaire (siège "
-            f"du bénéficiaire, pas nécessairement le lieu de réalisation du projet), "
-            f"{coverage['nom du bénéficiaire']:.0%} déduit du nom du bénéficiaire (mention explicite "
-            f"d'une ville ou du département), {coverage['inconnu']:.0%} non rattaché (absent de la "
-            "carte, faute de département identifié, mais comptabilisé dans le tableau ci-dessous). "
-            f"{part_hors_region:.0%} des opérations pointent vers un département situé hors de {region} — "
-            "voir la section dédiée plus bas ; elles restent comptées dans les totaux de la région "
-            "(Fonds, objectifs, courbe...) puisque leur rattachement régional reste fiable, seul le "
-            "département est en cause."
+        part_fiable = coverage["opération"] + coverage["zone"]
+        part_approchee = coverage["approximé"] + coverage["nom du bénéficiaire"]
+        afficher(
+            Mention(
+                resume=(
+                    f"Rattachement département : {part_fiable:.0%} fiable, {part_approchee:.0%} approché "
+                    f"depuis le bénéficiaire, {coverage['inconnu']:.0%} non rattaché."
+                ),
+                detail=(
+                    f"Rattachement département : {coverage['opération']:.0%} via le département déclaré dans la source (fiable), "
+                    f"{coverage['zone']:.0%} via le champ Zone (fiable aussi — lieu du projet, comme le "
+                    f"département déclaré), {coverage['approximé']:.0%} approximé via le code postal du bénéficiaire (siège "
+                    f"du bénéficiaire, pas nécessairement le lieu de réalisation du projet), "
+                    f"{coverage['nom du bénéficiaire']:.0%} déduit du nom du bénéficiaire (mention explicite "
+                    f"d'une ville ou du département), {coverage['inconnu']:.0%} non rattaché (absent de la "
+                    "carte, faute de département identifié, mais comptabilisé dans le tableau ci-dessous). "
+                    f"{part_hors_region:.0%} des opérations pointent vers un département situé hors de {region} — "
+                    "voir la section dédiée plus bas ; elles restent comptées dans les totaux de la région "
+                    "(Fonds, objectifs, courbe...) puisque leur rattachement régional reste fiable, seul le "
+                    "département est en cause."
+                ),
+            )
         )
         if region == "Corse":
-            st.caption(
-                ":material/warning: Point de vigilance spécifique à la Corse : le champ Zone résout la plupart des cas "
-                "(2A/2B explicite dans son code), mais quand ni lui ni le département déclaré ne sont "
-                "renseignés, l'approximation par code postal du bénéficiaire ne s'applique pas (un code "
-                "postal débutant par 20 ne permet pas de distinguer 2A/2B) — d'où une part non rattachée "
-                "encore plus élevée que dans les autres régions."
+            afficher(
+                Mention(
+                    resume=(
+                        ":material/warning: Corse : la part non rattachée est plus élevée qu'ailleurs, le code "
+                        "postal ne distinguant pas la Corse-du-Sud (2A) de la Haute-Corse (2B)."
+                    ),
+                    detail=(
+                        "Point de vigilance spécifique à la Corse : le champ Zone résout la plupart des cas "
+                        "(2A/2B explicite dans son code), mais quand ni lui ni le département déclaré ne sont "
+                        "renseignés, l'approximation par code postal du bénéficiaire ne s'applique pas (un code "
+                        "postal débutant par 20 ne permet pas de distinguer 2A/2B) — d'où une part non rattachée "
+                        "encore plus élevée que dans les autres régions."
+                    ),
+                )
             )
 
         render_detail_departement(df_region_dept, region, metriques_non_reparti=True)
@@ -330,7 +349,9 @@ with tab_pilotage:
         # sans être exposée séparément (voir data-pipeline/programme_totals.py, clé "rup").
         rup_region = programme_detail.get("rup", {}).get(region, {})
         if region_meta and region_meta.get("ultraperipherique") and rup_region:
-            with st.expander(f"ℹ️ Allocation additionnelle ultrapériphérique (RUP) pour {region}"):
+            with st.expander(
+                f"Allocation additionnelle ultrapériphérique (RUP) pour {region}", icon=":material/info:"
+            ):
                 st.caption(
                     f"En tant que région ultrapériphérique (art. 349 TFUE), {region} bénéficie d'une "
                     "allocation additionnelle, en plus de sa dotation de catégorie de région de base, "

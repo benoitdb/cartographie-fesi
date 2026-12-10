@@ -27,6 +27,7 @@ from utils.data_loader import (
     load_transferts_solidarite,
 )
 from utils.filters import FONDS_OPTIONS, compute_by_region, render_fonds_filter, summarize_ops
+from utils.legendes import Mention, afficher
 from utils.millesime import render_millesime
 from utils.pilotage import RESERVE_METHODO, build_ranking_programme_vs_engage, render_kpi_pilotage
 from utils.plot_style import (
@@ -171,13 +172,22 @@ with tab_ensemble:
     if mode_courbe_val == "montant":
         fig_cumulative.update_yaxes(range=axe_range)
 
-    st.caption(
-        "Engagement UE cumulé dans le temps. Basé sur la date de début de l'opération — environ 60% des "
-        "dates sont arrondies au 1ᵉʳ janvier (date administrative plutôt qu'une date de démarrage précise), "
-        "d'où des paliers plutôt qu'une progression lissée. Cliquer sur un fonds dans la légende pour "
-        "l'isoler ou le masquer. Repère pointillé : enveloppe programmée nationale par fonds (Tableau 9B, "
-        "toutes régions et volet national confondus) — en mode %, repère unique à 100%. " + RESERVE_METHODO
+    afficher(
+        Mention(
+            resume=(
+                "Engagement UE cumulé dans le temps, par date de début d'opération ; repère pointillé : "
+                "enveloppe programmée nationale par fonds."
+            ),
+            detail=(
+                "Engagement UE cumulé dans le temps. Basé sur la date de début de l'opération — environ 60% des "
+                "dates sont arrondies au 1ᵉʳ janvier (date administrative plutôt qu'une date de démarrage précise), "
+                "d'où des paliers plutôt qu'une progression lissée. Cliquer sur un fonds dans la légende pour "
+                "l'isoler ou le masquer. Repère pointillé : enveloppe programmée nationale par fonds (Tableau 9B, "
+                "toutes régions et volet national confondus) — en mode %, repère unique à 100%."
+            ),
+        )
     )
+    st.caption(RESERVE_METHODO)
     fonds_col, progress_col = st.columns([3, 7])
     with fonds_col:
         st.plotly_chart(fig_fonds, width='stretch')
@@ -266,7 +276,7 @@ with tab_pilotage:
     # rerun (l'autre branche n'est simplement pas prise).
     st.subheader("Comparaison régionale")
 
-    with st.expander("ℹ️ Pourquoi les dotations diffèrent-elles entre catégories de région ?"):
+    with st.expander("Pourquoi les dotations diffèrent-elles entre catégories de région ?", icon=":material/info:"):
         st.caption(
             "Au nom du principe de solidarité entre régions, une partie de la dotation initiale "
             "des catégories \"Plus développées\" et \"En transition\" est reversée à la catégorie "
@@ -404,12 +414,20 @@ with tab_audit:
     )
 
     st.markdown("**Financement UE vs plafond réglementaire, par catégorie de région**")
-    st.caption(
-        "Chaque catégorie de région (politique de cohésion 2021-2027) a un taux de cofinancement UE "
-        "maximal réglementaire : 50% en région plus développée, 60% en transition, 85% en région moins "
-        "développée ou ultrapériphérique (RUP, art. 349 TFUE) — règlement (UE) 2021/1060, art. 112. Le "
-        "repère losange marque ce plafond ; plus la barre \"Financé par l'UE\" s'en rapproche, plus la "
-        "catégorie consomme sa marge de cofinancement maximale autorisée."
+    afficher(
+        Mention(
+            resume=(
+                "Le losange marque le taux de cofinancement UE maximal de chaque catégorie de région : "
+                "50 %, 60 % ou 85 %."
+            ),
+            detail=(
+                "Chaque catégorie de région (politique de cohésion 2021-2027) a un taux de cofinancement UE "
+                "maximal réglementaire : 50% en région plus développée, 60% en transition, 85% en région moins "
+                "développée ou ultrapériphérique (RUP, art. 349 TFUE) — règlement (UE) 2021/1060, art. 112. Le "
+                "repère losange marque ce plafond ; plus la barre \"Financé par l'UE\" s'en rapproche, plus la "
+                "catégorie consomme sa marge de cofinancement maximale autorisée."
+            ),
+        )
     )
     region_metadata_categorie = load_region_metadata()
     df_categorie_source = df_mono_region.copy()
@@ -447,15 +465,24 @@ with tab_audit:
         nb_depassements, nb_operations, nb_hors = (
             f"{n:,}".replace(",", " ") for n in (total_depassements, total_operations, nb_hors_region)
         )
-        st.caption(
-            f"{nb_depassements} opération(s) sur {nb_operations} ({total_depassements / total_operations:.0%}) "
-            "ont un taux de cofinancement UE supérieur au plafond de leur région. Le plafond est fixé par axe "
-            "prioritaire, pas par opération : un dépassement est un écart à expliquer, pas un constat. Pour une "
-            "région mixte (ex. Auvergne-Rhône-Alpes), le plafond affiché est la moyenne pondérée de ses catégories, "
-            "ce qui peut signaler des opérations régulières de la partie la mieux dotée. Le détail des opérations "
-            "figure dans la Vue Régionale, onglet « Analyses & contrôle ». "
-            f"{nb_hors} opération(s) interrégionale(s) ou du volet national sont hors décompte, faute "
-            "de catégorie de région unique."
+        afficher(
+            Mention(
+                resume=(
+                    f"{nb_depassements} opération(s) sur {nb_operations} "
+                    f"({total_depassements / total_operations:.0%}) ont un taux de cofinancement UE supérieur "
+                    "au plafond de leur région : un écart à expliquer, pas un constat."
+                ),
+                detail=(
+                    f"{nb_depassements} opération(s) sur {nb_operations} ({total_depassements / total_operations:.0%}) "
+                    "ont un taux de cofinancement UE supérieur au plafond de leur région. Le plafond est fixé par axe "
+                    "prioritaire, pas par opération : un dépassement est un écart à expliquer, pas un constat. Pour une "
+                    "région mixte (ex. Auvergne-Rhône-Alpes), le plafond affiché est la moyenne pondérée de ses catégories, "
+                    "ce qui peut signaler des opérations régulières de la partie la mieux dotée. Le détail des opérations "
+                    "figure dans la Vue Régionale, onglet « Analyses & contrôle ». "
+                    f"{nb_hors} opération(s) interrégionale(s) ou du volet national sont hors décompte, faute "
+                    "de catégorie de région unique."
+                ),
+            )
         )
         st.dataframe(
             synthese_depassements,
