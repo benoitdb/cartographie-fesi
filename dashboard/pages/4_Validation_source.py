@@ -68,7 +68,7 @@ st.caption(
 
 profils = load_profils_source()
 if not profils:
-    st.info("Aucun profil de source disponible. Le générer via `data-pipeline/profil_source.py`.")
+    st.info("Profil de la source indisponible.")
     st.stop()
 
 

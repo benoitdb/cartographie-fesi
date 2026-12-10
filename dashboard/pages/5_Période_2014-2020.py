@@ -341,7 +341,7 @@ if perimetre == ENSEMBLE_NATIONAL:
         st.caption(
             f"« Interrégional » regroupe {interregional_summary['count']} opération(s) non attribuables "
             "à une seule région : les cinq programmes interrégionaux de la période (massifs, bassins "
-            "fluviaux — issue #77), plus toute opération dont le champ région brut en liste plusieurs "
+            "fluviaux), plus toute opération dont le champ région brut en liste plusieurs "
             "à la fois. Incluses dans le total ci-dessus mais absentes du Volet national et non "
             "ventilées par région — voir le périmètre « Interrégional » du sélecteur pour le détail."
         )
@@ -399,9 +399,9 @@ if perimetre == ENSEMBLE_NATIONAL:
             ),
         )
         legendes_hors_synergie.append(
-            "En gris, hors extraction Synergie (issue #68), montant de leur propre fichier "
+            "En gris, hors extraction Synergie, montant de leur propre fichier "
             "régional plutôt que le sous-comptage Synergie — mais un millésime propre à "
-            "chacune, non comparable terme à terme au bleu ci-dessus (#104) : "
+            "chacune, non comparable terme à terme au bleu ci-dessus : "
             + " · ".join(
                 f"{region} {_fmt_millions(v['montant_ue_total'])}" + (f" ({v['millesime']})" if v["millesime"] else "")
                 for region, v in regions_hors_synergie.items()
@@ -439,7 +439,7 @@ elif perimetre == VOLET_NATIONAL:
         "Opérations rattachées à aucune région en particulier : programmes nationaux "
         "(PO national FSE, PO national IEJ) et assistance technique interfonds (PNAT "
         "Europ'Act). Les cinq programmes interrégionaux de la période (massifs, bassins "
-        "fluviaux) sont sortis de ce périmètre depuis l'issue #77 — voir « Interrégional » "
+        "fluviaux) n'en font pas partie — voir « Interrégional » "
         "dans le sélecteur."
     )
 
@@ -453,7 +453,7 @@ elif perimetre == INTERREGIONAL:
     st.caption(
         "Opérations des programmes interrégionaux (massifs, bassins fluviaux) et de toute "
         "opération dont le champ région brut liste plusieurs régions à la fois : non "
-        "attribuables à une seule région, sorties du Volet national depuis l'issue #77. "
+        "attribuables à une seule région, donc hors du Volet national. "
         "Le montant de chaque programme reste groupé — aucune donnée ne dit la part qui "
         "revient à chaque région qu'il couvre, une répartition inventée serait trompeuse."
     )
@@ -566,7 +566,7 @@ else:
             + " · ".join(f"{source} : {part:.0%}" for source, part in couverture_dept.items() if part >= 0.005)
             + ". La colonne « Département de l'opération » est peu renseignée sur cette "
             "période : l'essentiel du rattachement fiable vient du champ Zone (lieu du "
-            "projet, comme la donnée pipeline), le reste étant **approché** depuis le code "
+            "projet, comme le département déclaré dans la source), le reste étant **approché** depuis le code "
             "postal du bénéficiaire, puis depuis son nom — le siège du bénéficiaire, donc, "
             "et pas nécessairement le lieu du projet. "
             + (
@@ -974,7 +974,7 @@ with tab_audit:
                 + "."
             )
         st.caption(
-            "Contrairement à la carte et au classement de la Vue d'ensemble (issue #128), ce décompte "
+            "Contrairement à la carte et au classement de la Vue d'ensemble, ce décompte "
             "part de la fusion des six sources, PO FSE État des DROM compris."
         )
         st.caption(MENTION_PLAFOND_PAR_AXE)
@@ -1074,5 +1074,5 @@ if absences:
             "à une dimension mesurée et nulle :\n\n"
             + "\n".join(f"- {texte}" for texte in absences)
             + "\n\nLe détail des quatre sources hors Synergie, non fusionnées à ce jeu de "
-            "données, est consultable sur la page « Validation de la source » (issue #68)."
+            "données, est consultable sur la page « Validation de la source »."
         )

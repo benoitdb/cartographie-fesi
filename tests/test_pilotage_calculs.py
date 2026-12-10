@@ -8,7 +8,7 @@ coup, à la suite d'un chiffre faux constaté à l'écran, et doivent le rester 
   plancher à zéro — un fonds en dépassement ne doit pas absorber le reliquat
   d'un autre (cas constaté : Auvergne-Rhône-Alpes, ~150 M€ de FEDER restants
   masqués par le dépassement FSE+) ;
-- un dépassement s'affiche (rouge, ⚠️) plutôt que de se faire tronquer à 100%.
+- un dépassement s'affiche (en rouge) plutôt que de se faire tronquer à 100%.
 
 Ces deux règles se testaient d'abord à travers le rendu, faute de fonction à
 appeler. Elles sont désormais portées par `reste_a_engager` et
@@ -150,7 +150,7 @@ def test_la_mini_barre_passe_au_rouge_et_depasse_le_repere_en_cas_de_depassement
     fig = build_fonds_mini_bar(engage=1500.0, programme=1000.0)
     barre = fig.data[0]
 
-    assert barre.text == ("150% ⚠️",)
+    assert barre.text == ("150%",)
     assert barre.marker.color == ROUGE_DEPASSEMENT
     assert barre.x == (1500.0,), "la barre porte l'engagé réel, non tronqué au programmé"
     assert fig.layout.xaxis.range[1] >= 1500.0, "l'axe doit laisser voir la partie en dépassement"
@@ -194,7 +194,7 @@ def test_le_classement_est_trie_par_montant_programme_croissant():
 
 def test_le_classement_etiquette_chaque_ligne_de_son_taux_consomme():
     fig = build_ranking_programme_vs_engage(_df_classement(), "region", "engage", "programme")
-    assert list(fig.data[1].text) == ["50%", "120% ⚠️", "80%"]
+    assert list(fig.data[1].text) == ["50%", "120%", "80%"]
 
 
 def test_le_classement_colore_en_rouge_la_seule_ligne_en_depassement():

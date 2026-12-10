@@ -9,14 +9,14 @@ PERIODE_DEBUT = pd.Timestamp("2021-01-01")
 PERIODE_FIN = pd.Timestamp("2027-12-31")
 
 RESERVE_METHODO = (
-    "⚠️ Le montant programmé provient de l'Accord de partenariat 2021-2027 (tableau des "
+    ":material/warning: Le montant programmé provient de l'Accord de partenariat 2021-2027 (tableau des "
     "dotations financières **préliminaires**, version adoptée le 2 juin 2022) — les "
     "programmes ont probablement été révisés depuis (reprogrammations), donc le taux de "
     "consommation ci-dessous est une estimation, pas un chiffre d'exécution officiel."
 )
 
 FSE_DEPASSEMENT_DETAIL = (
-    "⚠️ Une barre rouge signale un taux > 100% pour le FSE+ : un mécanisme de transfert "
+    ":material/warning: Une barre rouge signale un taux > 100% pour le FSE+ : un mécanisme de transfert "
     "national → régional (non tracé dans nos données, voir Accord de partenariat) fait que "
     "l'enveloppe FSE+ propre d'une région ne couvre pas tout ce qu'elle engage réellement — "
     "le dépassement est donc un signal de ce transfert, pas une anomalie de données."
@@ -111,7 +111,7 @@ def render_kpi_pilotage(df_fonds_pilotage, montant_programme, montant_engage, ft
                     width='stretch',
                     config={"displayModeBar": False},
                 )
-                st.caption(f"⚠️ {taux_fonds:.0%} — dépassement" if depassement else f"{taux_fonds:.0%} consommé")
+                st.caption(f":material/warning: {taux_fonds:.0%} — dépassement" if depassement else f"{taux_fonds:.0%} consommé")
                 # Ligne toujours présente (même vide) sur chaque card : le détail Article 3/4 ne
                 # concerne que le FTJ, mais laisser les autres cards sans cette ligne les rendait
                 # plus basses — un espace insécable réserve la même hauteur sans rien afficher.
@@ -151,7 +151,7 @@ def build_fonds_mini_bar(engage, programme, color=None):
         y=[""],
         orientation="h",
         marker_color=color,
-        text=[f"{taux:.0%} ⚠️" if depassement else f"{taux:.0%}"],
+        text=[f"{taux:.0%}"],
         textposition="outside",
         hovertemplate=f"Engagé : {engage:,.0f} €<br>Programmé : {programme:,.0f} €<extra></extra>".replace(",", " "),
         showlegend=False,
@@ -212,7 +212,7 @@ def build_ranking_programme_vs_engage(df, label_col, engage_col, programme_col, 
     taux = df[engage_col] / df[programme_col]
     depassement = taux > 1
     engage_colors = ["#e34948" if d else "#4C78A8" for d in depassement]
-    text_labels = [f"{t:.0%} ⚠️" if d else f"{t:.0%}" for t, d in zip(taux, depassement, strict=True)]
+    text_labels = [f"{t:.0%}" for t in taux]
 
     fig = go.Figure()
     fig.add_bar(
