@@ -10,7 +10,7 @@ from utils.themes import FONDS_COLORS
 st.set_page_config(page_title="Comparateur - Cartographie FESI", layout="wide")
 
 RESERVE_METHODO_COURTE = (
-    "⚠️ Enveloppe programmée = Accord de partenariat, Tableau 9B (dotations préliminaires, "
+    ":material/warning: Enveloppe programmée = Accord de partenariat, Tableau 9B (dotations préliminaires, "
     "version adoptée le 2 juin 2022) — taux de consommation estimatif, pas un chiffre "
     "d'exécution officiel."
 )
@@ -71,7 +71,7 @@ def render_region_column(region, region_ops, by_region, region_metadata, program
         taux = region_data["montant_ue_total"] / montant_programme
         st.progress(min(taux, 1.0), text=f"Consommé : {taux:.0%} de l'enveloppe programmée")
         if taux > 1:
-            st.caption("⚠️ Dépassement > 100% possible sur le FSE+ (transfert national → régional non tracé).")
+            st.caption(":material/warning: Dépassement > 100% possible sur le FSE+ (transfert national → régional non tracé).")
     else:
         st.caption("Pas d'enveloppe programmée pour cette sélection de fonds.")
 

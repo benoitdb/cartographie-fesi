@@ -312,7 +312,7 @@ AVERTISSEMENT_PERIMETRE = (
     "de gestion n'utilisaient pas SynergieCDM et n'y figurent qu'à la marge — programme "
     "opérationnel national FSE, Nouvelle-Aquitaine, Bretagne, Normandie. Leurs données "
     "sont publiées à part et consultables sur la page « Validation de la source », mais "
-    "ne sont pas fusionnées ici (issue #68). Les totaux par région, et toute comparaison "
+    "ne sont pas fusionnées ici. Les totaux par région, et toute comparaison "
     "entre régions ou entre périodes, sous-comptent donc ces quatre périmètres."
 )
 
@@ -324,16 +324,16 @@ AVERTISSEMENT_PERIMETRE = (
 # à lire avant de s'appuyer sur les métriques par opération ou sur une lecture instantanée.
 MENTION_ENSEMBLE_NATIONAL_FUSIONNE = (
     "**Périmètre fusionné, deux réserves à connaître.** Contrairement au reste de cette "
-    "page (issue #68), les quatre sources hors-Synergie sont ici additionnées à Synergie : "
+    "page, les quatre sources hors-Synergie sont ici additionnées à Synergie : "
     "le montant total et l'engagé par fonds ci-dessous couvrent les six sources sans "
-    "double-comptage (vérifié, arbitrage Phase 4, issue #121). Deux nuances subsistent : "
+    "double-comptage (vérifié). Deux nuances subsistent : "
     "Bretagne compte ses opérations en marchés de formation regroupés plutôt qu'en dossiers "
     "individuels (le nombre de projets et le montant moyen y sont donc moins comparables aux "
     "autres régions — même granularité que sur le FSE breton en Pilotage) ; les six sources "
     "ont été extraites à des dates différentes (2023 à 2026), donc ce total mélange des photos "
     "prises à des moments différents. La carte et le classement par région plus bas restent "
     "sur le même périmètre que le reste de la page (substitution des trois régions, sans le "
-    "PON FSE — issue #128)."
+    "PON FSE)."
 )
 
 # À afficher **à la place** d'AVERTISSEMENT_PERIMETRE sur Normandie et Nouvelle-Aquitaine
@@ -342,7 +342,7 @@ MENTION_ENSEMBLE_NATIONAL_FUSIONNE = (
 # régional hors-Synergie — complet sur leur périmètre, incomparable au reste de la page.
 MENTION_SOURCE_REGIONALE = (
     "**Ce périmètre est lu depuis son propre fichier régional**, et non depuis l'extraction "
-    "Synergie qui le sous-comptait fortement (issue #68). Son millésime, affiché en pied de "
+    "Synergie qui le sous-comptait fortement. Son millésime, affiché en pied de "
     "barre latérale, est donc propre à ce fichier et distinct de celui de Synergie affiché "
     "sur les autres périmètres de cette page. Le détail des deux sources reste consultable "
     "sur la page « Validation de la source »."
@@ -366,7 +366,7 @@ EXPLICATIONS_ABSENCES = {
     "dimension_thematique": (
         "**Objectifs stratégiques et spécifiques** (treemaps, répartition thématique) : la "
         "dimension thématique de cette source est le « Domaine d'intervention », vide à "
-        "100 % dans le fichier Synergie (issue #82)."
+        "100 % dans le fichier Synergie."
     ),
 }
 
@@ -460,13 +460,12 @@ PERIMETRES_SANS_PILOTAGE = frozenset()
 MENTION_PILOTAGE_MASQUE = (
     "**Pas de taux de consommation sur ce périmètre.** Son enveloppe programmée est connue, "
     "mais l'engagé qu'on lui opposerait vient de l'extraction Synergie, qui ne couvre pas "
-    "cette région (issue #68) — son fichier régional propre n'a pas pu être chargé sur ce "
+    "cette région — son fichier régional propre n'a pas pu être chargé sur ce "
     "poste (repli, pas une donnée absente) : un taux calculé sur le seul sous-comptage "
     "Synergie afficherait une donnée manquante comme une sous-consommation. Les deux "
     "périmètres agrégés de la page (« Ensemble national », « Volet national ») ne dépendent "
     "plus de cette seule région : ils restent pilotables même quand elle manque, en repli sur "
-    "son sous-comptage Synergie comme partout ailleurs sur cette page (arbitrage Phase 4, "
-    "issue #121, et #95 point 3 pour le volet national)."
+    "son sous-comptage Synergie comme partout ailleurs sur cette page)."
 )
 
 # Bretagne FSE affiche un taux au-dessus de 100 % (111 % au 12/02/2024) qui n'est pas une
@@ -479,7 +478,7 @@ MENTION_BRETAGNE_FSE_GRANULARITE = (
     "surconsommation : ses sept lignes sont des marchés de formation du Conseil régional "
     "(« Programme Bretagne Formation », « QUALIF Emploi »…), pas des opérations unitaires — "
     "une granularité de fichier très différente du reste, qui gonfle le taux affiché vers le "
-    "haut (issue #95)."
+    "haut."
 )
 
 # Martinique affiche 0 % de taux de consommation IEJ alors que l'axe existe et est
@@ -497,7 +496,7 @@ MENTION_MARTINIQUE_IEJ_FONDU = (
     "(5,0 M€ combinés FSE + IEJ), et une opération Synergie (« Dispositif Atout Inclusion », "
     "5 023 390 €) correspond à l'euro près à ce montant — mais elle est étiquetée `FSE` en "
     "totalité, sans distinguer la part IEJ. Impossible de séparer les deux moitiés depuis "
-    "les seules données engagées (issue #106)."
+    "les seules données engagées."
 )
 
 # Où router chaque programme du fichier PON FSE (issue #95, point 3) : région pour les cinq
@@ -529,8 +528,8 @@ REGIONS_PON_FSE_2014_2020 = {
 
 MENTION_PON_FSE_REGIONAL = (
     "**Le FSE État de ce territoire vient d'un second fichier**, le programme opérationnel "
-    "national FSE (hors Synergie, issue #68) : son PO FSE État propre à ce territoire, fusionné "
-    "aux opérations Synergie affichées ici (issue #95). Ce fichier ne porte pas de date de "
+    "national FSE (hors Synergie) : son PO FSE État propre à ce territoire, fusionné "
+    "aux opérations Synergie affichées ici. Ce fichier ne porte pas de date de "
     "programmation : ses opérations comptent dans les totaux et le taux de consommation "
     "ci-dessous, mais **pas** dans la courbe de trajectoire, qui n'affiche donc que la part "
     "Synergie de l'engagé."
@@ -538,10 +537,10 @@ MENTION_PON_FSE_REGIONAL = (
 
 MENTION_PON_FSE_NATIONAL = (
     "**Ce périmètre inclut le programme opérationnel national FSE et le PO IEJ national** "
-    "(hors Synergie, issue #68) : leur dotation dans l'Accord de partenariat est une ligne "
+    "(hors Synergie) : leur dotation dans l'Accord de partenariat est une ligne "
     "nationale unique, comparée ici à l'ensemble de leur engagé plutôt qu'à une part par "
     "région — même si beaucoup de leurs opérations ont, individuellement, une région "
-    "d'exécution connue (issue #95, point 3). Ce fichier ne porte pas de date de "
+    "d'exécution connue. Ce fichier ne porte pas de date de "
     "programmation : ses opérations comptent dans les totaux et le taux de consommation "
     "ci-dessous, mais **pas** dans la courbe de trajectoire."
 )
@@ -841,7 +840,7 @@ MENTION_REGION_MIXTE = (
     "programmes 2014-2020 étaient bâtis par ancienne région, chacun d'une seule catégorie : "
     "le plafond dépend donc de l'ancienne région dont relève l'opération, information que le "
     "fichier ne porte pas. D'où une **fourchette** plutôt qu'un plafond unique — une moyenne "
-    "pondérée supposerait les dotations par programme, non transcrites à ce jour (issue #93)."
+    "pondérée supposerait les dotations par programme, non transcrites à ce jour."
 )
 
 

@@ -236,9 +236,9 @@ with tab_ensemble:
         part_hors_region = hors_region.sum() / len(df_region_dept) if len(df_region_dept) else 0
 
         st.caption(
-            f"Rattachement département : {coverage['opération']:.0%} via la donnée pipeline (fiable), "
-            f"{coverage['zone']:.0%} via le champ Zone (fiable aussi — lieu du projet, comme le champ "
-            f"pipeline), {coverage['approximé']:.0%} approximé via le code postal du bénéficiaire (siège "
+            f"Rattachement département : {coverage['opération']:.0%} via le département déclaré dans la source (fiable), "
+            f"{coverage['zone']:.0%} via le champ Zone (fiable aussi — lieu du projet, comme le "
+            f"département déclaré), {coverage['approximé']:.0%} approximé via le code postal du bénéficiaire (siège "
             f"du bénéficiaire, pas nécessairement le lieu de réalisation du projet), "
             f"{coverage['nom du bénéficiaire']:.0%} déduit du nom du bénéficiaire (mention explicite "
             f"d'une ville ou du département), {coverage['inconnu']:.0%} non rattaché (absent de la "
@@ -250,8 +250,8 @@ with tab_ensemble:
         )
         if region == "Corse":
             st.caption(
-                "⚠️ Point de vigilance spécifique à la Corse : le champ Zone résout la plupart des cas "
-                "(2A/2B explicite dans son code), mais quand ni lui ni la donnée pipeline ne sont "
+                ":material/warning: Point de vigilance spécifique à la Corse : le champ Zone résout la plupart des cas "
+                "(2A/2B explicite dans son code), mais quand ni lui ni le département déclaré ne sont "
                 "renseignés, l'approximation par code postal du bénéficiaire ne s'applique pas (un code "
                 "postal débutant par 20 ne permet pas de distinguer 2A/2B) — d'où une part non rattachée "
                 "encore plus élevée que dans les autres régions."

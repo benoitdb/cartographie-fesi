@@ -85,7 +85,7 @@ count_regions = total_count - national_summary["count"]  # projets en région (m
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Montant UE total", f"{total_montant / 1e6:,.1f} M€".replace(",", " "))
 col2.metric("Nombre de projets", f"{total_count:,}".replace(",", " "))
-col3.metric("Régions", f"{count_regions:,}".replace(",", " "))
+col3.metric("Projets en région", f"{count_regions:,}".replace(",", " "))
 col4.metric("Volet national", f"{national_summary['count']:,}".replace(",", " "))
 if interregional_summary["count"]:
     st.caption(
@@ -212,7 +212,7 @@ with tab_ensemble:
         col1.metric("Montant UE total", f"{national['montant_ue_total'] / 1e6:,.1f} M€".replace(",", " "))
         col2.metric("Nombre de projets", f"{national['count']:,}".replace(",", " "))
         st.caption("Opérations non rattachées à une région (ex. programmes nationaux France Travail pour l'emploi).")
-        st.page_link("pages/2_Volet_National.py", label="Voir l'analyse complète du Volet national", icon="➡️")
+        st.page_link("pages/2_Volet_National.py", label="Voir l'analyse complète du Volet national", icon=":material/arrow_forward:")
 
     # Programmes Interreg — liste de référence uniquement (issue #19) : aucune opération Interreg
     # dans data.json (vérifié : les codes CCI présents suivent tous la série "2021FR...", série
