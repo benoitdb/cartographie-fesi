@@ -34,72 +34,12 @@ les lisent sans recalculer (`load_data.py` les charge dans `operations`, le
 staging dbt les porte sur les deux cibles). Les colonnes d'entrée viennent de `schema_source`
 (clés `departement`, `zone`, `cp_beneficiaire`, `nom_benef`). Seul import du
 pipeline par le dashboard : `DEPT_SOURCES`, les libellés d'origine affichés.
-**Il utilise le champ Zone en repli** (issue #92) : avant le code postal du
-bénéficiaire (siège du porteur, pas nécessairement le lieu du projet), la
-cascade `rattacher_departement` essaie `zone_dept`, qui parse le champ Zone
-Synergie (préfixes hiérarchiques `REG/DEPT/COMM/ARRDT/CANT/QUAR`, codes INSEE
-réels). Validé sur les données réelles avant implémentation : 100 % d'accord
-(zéro désaccord sur les cas comparables, 2014-2020 et 2021-2027) avec le champ
-pipeline `Département de l'opération` déjà tenu pour fiable — Zone porte donc
-la même localisation (lieu du projet), pas celle du bénéficiaire. Gain de
-rattachement fiable en 2014-2020 : 13,0 % → 56,6 % (mieux que le 33 % de
-2021-2027). Résout aussi la Corse sans ambiguïté (2A/2B explicite dans le code
-Zone), là où `cp_to_dept` ne peut pas trancher un code postal préfixé `20`.
-La règle valant pour toutes les sources, lues par `pages/1_Vue_Régionale.py`
-(2021-2027) et la page 2014-2020, le gain profite aux deux périodes — moindre
-côté 2021-2027 (son champ pipeline est déjà mieux renseigné).
 
-**Normandie, Nouvelle-Aquitaine et Bretagne lisent leur propre fichier régional
-hors-Synergie** depuis l'issue #95, pas l'extraction Synergie qui les sous-comptait
-fortement (Normandie en était même absente — #68) : toute la page 5, pas seulement
-l'onglet Pilotage, bascule sur ce fichier pour ces trois périmètres (`utils/data_loader`,
-loaders tolérants à son absence — gitignorés comme `data_2014-2020.json`, la CI
-tourne sur un clone nu). Conséquence : leur millésime affiché est le leur, pas celui
-de Synergie (22/08/2025, 31/05/2026 et 12/02/2024 contre 30/08/2023), et des capacités
-leur manquent en propre — pas de date de programmation pour aucune des trois
-(trajectoire retirée, jamais remplacée par la date de début, qui daterait autre
-chose) et, pour Nouvelle-Aquitaine seule, ni code postal ni département (carte
-départementale retirée). Bretagne a rejoint les deux autres en dernier (2026-08) :
-son premier fichier régional (europe.bzh, 2022-06-09) n'avait ni numéro de dossier
-ni code postal exploitable, contrairement à l'export officiel data.bretagne.bzh qui
-l'a remplacé pour cet usage — resté ingéré à part et consultable sur la page
-« Validation de la source » sous son propre identifiant (`2014-2020-bretagne`), le
-temps de confirmer qu'il n'apporte plus rien.
-
-**Le fichier PON FSE (hors Synergie, #68) porte sept programmes distincts, routés
-chacun vers son périmètre depuis l'issue #95 (point 3)** — pas un seul périmètre
-régional comme les trois fichiers ci-dessus, d'où une fusion **additive** avec
-l'engagé Synergie plutôt qu'une substitution (`utils.periodes.REGIONS_PON_FSE_2014_2020`) :
-les cinq PO FSE État des DROM (Réunion, Guadeloupe, Martinique, Guyane, Mayotte)
-rejoignent l'engagé de leur région, PON FSE et PO IEJ national rejoignent le Volet
-national. Ce dernier arbitrage — les garder agrégés au national plutôt que ventilés
-par région — tient à leur dotation dans l'Accord de partenariat, une ligne
-**nationale unique**, distincte des dotations IEJ *régionales* que portent déjà les
-programmes FEDER-FSE gérés par les Conseils régionaux ; une vue par région de ces
-deux programmes (carte, engagé sans taux) reste possible mais n'est pas construite
-(issue #102). Mayotte n'a pas de PO FSE État séparé dans l'Accord (contrairement à
-Guyane/Martinique/Réunion) : son engagé PON FSE se compare à la ligne FSE de son
-programme combiné FEDER-FSE, seule dotation FSE que porte Mayotte.
-
-Le pilotage 14-20 n'est plus masqué sur aucun périmètre agrégé depuis l'arbitrage
-Phase 4 (issue #121) : « Ensemble national » fusionne désormais les trois régions
-hors-Synergie ET le PON FSE (`dashboard/utils/periodes.fusionner_ensemble_national_2014_2020`,
-jumeau Python du mart dbt `perimetre_2014_2020`), comme « Volet national »
-depuis que PON FSE et IEJ national y sont fusionnés — c'était la seule pièce qui
-manquait à chacun. Un taux calculé sur un engagé partiel afficherait une donnée
-manquante comme une sous-consommation. Normandie, Nouvelle-Aquitaine et Bretagne
-retombent sur ce même masquage — désormais seulement régional, jamais sur un agrégat —
-si leur fichier régional est absent du poste (repli, pas un cas d'erreur), et
-« Ensemble national » retombe alors sur leur sous-comptage Synergie pour la même
-raison plutôt que d'être masqué en bloc. Le KPI d'« Ensemble national » (Vue
-d'ensemble) fusionne les six sources ; la carte et le classement par région du même
-écran restent, eux, sur la substitution seule, sans le PON FSE (issue #128) — écart
-connu, documenté à l'écran. Le FSE breton affiche un taux au-dessus de 100 % (111 % au
-12/02/2024) qui n'est pas une surconsommation mais un effet de granularité — ses sept
-lignes sont des marchés de formation du Conseil régional, pas des opérations
-unitaires (#95, point 2, non résolu par le changement de source) — signalé à l'écran
-plutôt que masqué, comme les autres dépassements de la période (REACT-EU Normandie,
-IEJ Nouvelle-Aquitaine).
+Le détail de la période 2014-2020 — rattachement par le champ Zone, fichiers
+régionaux de Normandie, Nouvelle-Aquitaine et Bretagne, routage des sept programmes
+du PON FSE, pilotage des périmètres agrégés — est dans `docs/periode-2014-2020.md`
+(#122) : **le lire avant de toucher à la page 2014-2020, à `utils/periodes.py` ou aux
+chargeurs 2014-2020.**
 
 **`main` est la référence** depuis la fusion de `streamlit-dashboard`
 (PR #49, 2026-08-20) : elle porte le dashboard, ce fichier et les tests. Partir
@@ -215,76 +155,12 @@ aucune donnée, il lit des Parquet committés.
   dépend d'aucune base de données et le reste volontairement, pour que
   Streamlit Cloud puisse régénérer les JSON sans infra. La sortie SQL est donc
   un chargement **découplé**, à relancer après toute régénération quand la
-  stack tourne (`cd metabase && docker compose up -d`) :
-  ```
-  metabase/venv/bin/python metabase/load_data.py       # charge les 7 sources dans PostgreSQL
-  ./outils.sh marts                                     # construit les marts dbt que lit Metabase
-  metabase/venv/bin/python metabase/verify_aggregates.py  # recoupe les agrégats SQL vs JSON
-                                          # (marts 2021-2027 seulement, #231)
-  metabase/venv/bin/python metabase/verify_pilotage_2014_2020.py  # recoupe la fusion des
-                                          # six sources 14-20 (substitution des trois régions
-                                          # à fichier propre, addition du PON FSE) SQL vs dashboard
-  metabase/venv/bin/python metabase/verify_vues_unifiees.py  # vérifie les marts `_all`
-                                          # (union par période, issue #129) contre les marts
-                                          # de période, et l'absence de double-comptage
-  venv/bin/python metabase/verify_dashboards.py  # recoupe les cartes Metabase (interrogées
-                                          # par l'API, filtres appliqués) vs le dashboard
-                                          # Streamlit — venv RACINE, pas metabase/venv
-  ```
-  **La connexion Metabase « FESI » utilise le compte lecteur** (#197), limitée aux
-  schémas `public` et `marts` : `setup_metabase.ensure_database()` réaligne une
-  connexion existante et **échoue si l'état relu n'est pas conforme** (#235 ; une
-  connexion antérieure à #197 était restée sur le compte propriétaire).
-  **Metabase lit les marts dbt** du schéma `marts` (ADR 002, #231), construits
-  par `./outils.sh marts` : à relancer après tout rechargement des données, ce
-  sont des tables. Les vues SQL de `metabase/init/` ont été retirées (#231) :
-  `01_schema.sql` ne porte plus que les tables.
-  Les trois scripts de vérification se recouvrent volontairement peu : les deux
-  premiers valident les **marts** en attaquant PostgreSQL, le troisième valide ce
-  qu'un utilisateur **lit** (SQL de la carte, template-tag, `parameter_mapping`),
-  seule couche où une erreur passe en silence — un paramètre mal câblé n'échoue
-  pas, le filtre est simplement ignoré.
-  Schéma dans `metabase/init/*.sql` (appliqué à la création du volume Docker
-  uniquement — `docker compose down -v` puis `up` pour repartir d'un schéma
-  modifié).
-
-  **Le double-comptage 2014-2020.** Les vues `v_pilotage` et
-  `v_engage_by_perimetre_fonds` produisaient aussi des lignes 2014-2020, en
-  sommant les six sources qui se chevauchent (#68/#95) ; les vues unifiées
-  devaient filtrer leur côté 21-27 (`WHERE periode = '2021-2027'`), faute de quoi
-  la période doublait (19 901 → 39 958 M€). Les marts dbt partent du staging de
-  la seule source 2021-2027 et ne produisent plus ces lignes (#135).
-  `verify_vues_unifiees.py` échoue si `marts.pilotage` en porte de nouveau, ou si
-  `marts.pilotage_all` sur 2014-2020 s'écarte de `marts.pilotage_2014_2020`.
-
-  **Les trois partitions d'`agregats.py` sont exclusives** (mono-région,
-  interrégional, national) : une vue qui se veut le total d'une période doit
-  porter les trois. `v_engage_all` en avait oublié une — 13 opérations, 1,625 M€
-  sur 2021-2027, soit 0,02 %, assez peu pour passer inaperçu à l'oeil et assez
-  pour faire mentir un KPI. Contrôle de complétude ajouté à
-  `verify_vues_unifiees.py` (somme des périmètres == `marts.by_fonds`).
-
-  **`repartition_all` porte `'Non renseigné'` et non un filtre** : la
-  dimension thématique de 2014-2020 (`domaine_intervention`) n'est renseignée
-  que sur 9,6 % du montant (trois fichiers régionaux). Filtrer les opérations
-  sans domaine rendrait un treemap muet sur 90 % de la période — sans que rien
-  à l'écran n'en explique la cause. Le `COALESCE(…, 'Non renseigné')` rend
-  l'asymétrie visible et le contrôle de complétude possible (point 5 de
-  `verify_vues_unifiees.py`).
-
-  **`plafond_cofinancement` dans `region_metadata` est calculé en Python**, pas
-  en SQL : une catégorie mixte (Auvergne-Rhône-Alpes) est une moyenne pondérée
-  extraite du libellé par regex (`dashboard/utils/cofinancement.plafond_categorie`).
-  `load_data.py` l'appelle au chargement, et `verify_vues_unifiees.py` contrôle
-  que la valeur en base correspond au calcul Python (point 8).
-
-  **Un field filter (`"type": "dimension"`) est multi-valeurs, un template-tag
-  `"type": "text"` ne l'est pas.** C'est la limite qui avait imposé deux
-  paramètres `region_a`/`region_b` en Phase 2, et sa levée fait disparaître
-  l'écran Comparateur (#129). Un field filter suppose que Metabase ait
-  **synchronisé la table**, colonnes comprises : une table créée après la
-  synchro initiale n'a pas d'id de champ, d'où `setup_metabase.sync_views()`, qui
-  attend les colonnes et pas seulement la table (#231).
+  stack tourne (`cd metabase && docker compose up -d`).
+  Commandes de chargement et de vérification, règles (compte lecteur de la connexion,
+  marts à reconstruire) et pièges (double-comptage 2014-2020, partitions exclusives,
+  `'Non renseigné'`, plafond calculé en Python, field filters) : `metabase/README.md`,
+  section « Règles et pièges de la stack » (#122). **La lire avant de toucher à
+  `metabase/`, aux marts ou aux scripts de vérification.**
 
 - **Tests** : `venv/bin/python -m pytest -q` (376 tests, ~40 s). Ils tournent sur
   un clone nu et en CI : aucun ne lit le XLSX ni les JSON générés. Ceux du

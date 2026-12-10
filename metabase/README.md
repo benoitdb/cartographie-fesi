@@ -426,6 +426,84 @@ metabase/
   README.md             — ce fichier
 ```
 
+## Règles et pièges de la stack
+
+Déplacé de `AGENTS.md` (section « Commandes ») par l'issue #122, sans réécriture. À lire
+avant de toucher à `metabase/`, aux marts dbt que lit Metabase ou aux scripts de
+vérification.
+
+Chargement découplé, à relancer après toute régénération quand la stack tourne :
+
+```
+metabase/venv/bin/python metabase/load_data.py       # charge les 7 sources dans PostgreSQL
+./outils.sh marts                                     # construit les marts dbt que lit Metabase
+metabase/venv/bin/python metabase/verify_aggregates.py  # recoupe les agrégats SQL vs JSON
+                                        # (marts 2021-2027 seulement, #231)
+metabase/venv/bin/python metabase/verify_pilotage_2014_2020.py  # recoupe la fusion des
+                                        # six sources 14-20 (substitution des trois régions
+                                        # à fichier propre, addition du PON FSE) SQL vs dashboard
+metabase/venv/bin/python metabase/verify_vues_unifiees.py  # vérifie les marts `_all`
+                                        # (union par période, issue #129) contre les marts
+                                        # de période, et l'absence de double-comptage
+venv/bin/python metabase/verify_dashboards.py  # recoupe les cartes Metabase (interrogées
+                                        # par l'API, filtres appliqués) vs le dashboard
+                                        # Streamlit — venv RACINE, pas metabase/venv
+```
+**La connexion Metabase « FESI » utilise le compte lecteur** (#197), limitée aux
+schémas `public` et `marts` : `setup_metabase.ensure_database()` réaligne une
+connexion existante et **échoue si l'état relu n'est pas conforme** (#235 ; une
+connexion antérieure à #197 était restée sur le compte propriétaire).
+**Metabase lit les marts dbt** du schéma `marts` (ADR 002, #231), construits
+par `./outils.sh marts` : à relancer après tout rechargement des données, ce
+sont des tables. Les vues SQL de `metabase/init/` ont été retirées (#231) :
+`01_schema.sql` ne porte plus que les tables.
+Les trois scripts de vérification se recouvrent volontairement peu : les deux
+premiers valident les **marts** en attaquant PostgreSQL, le troisième valide ce
+qu'un utilisateur **lit** (SQL de la carte, template-tag, `parameter_mapping`),
+seule couche où une erreur passe en silence — un paramètre mal câblé n'échoue
+pas, le filtre est simplement ignoré.
+Schéma dans `metabase/init/*.sql` (appliqué à la création du volume Docker
+uniquement — `docker compose down -v` puis `up` pour repartir d'un schéma
+modifié).
+
+**Le double-comptage 2014-2020.** Les vues `v_pilotage` et
+`v_engage_by_perimetre_fonds` produisaient aussi des lignes 2014-2020, en
+sommant les six sources qui se chevauchent (#68/#95) ; les vues unifiées
+devaient filtrer leur côté 21-27 (`WHERE periode = '2021-2027'`), faute de quoi
+la période doublait (19 901 → 39 958 M€). Les marts dbt partent du staging de
+la seule source 2021-2027 et ne produisent plus ces lignes (#135).
+`verify_vues_unifiees.py` échoue si `marts.pilotage` en porte de nouveau, ou si
+`marts.pilotage_all` sur 2014-2020 s'écarte de `marts.pilotage_2014_2020`.
+
+**Les trois partitions d'`agregats.py` sont exclusives** (mono-région,
+interrégional, national) : une vue qui se veut le total d'une période doit
+porter les trois. `v_engage_all` en avait oublié une — 13 opérations, 1,625 M€
+sur 2021-2027, soit 0,02 %, assez peu pour passer inaperçu à l'oeil et assez
+pour faire mentir un KPI. Contrôle de complétude ajouté à
+`verify_vues_unifiees.py` (somme des périmètres == `marts.by_fonds`).
+
+**`repartition_all` porte `'Non renseigné'` et non un filtre** : la
+dimension thématique de 2014-2020 (`domaine_intervention`) n'est renseignée
+que sur 9,6 % du montant (trois fichiers régionaux). Filtrer les opérations
+sans domaine rendrait un treemap muet sur 90 % de la période — sans que rien
+à l'écran n'en explique la cause. Le `COALESCE(…, 'Non renseigné')` rend
+l'asymétrie visible et le contrôle de complétude possible (point 5 de
+`verify_vues_unifiees.py`).
+
+**`plafond_cofinancement` dans `region_metadata` est calculé en Python**, pas
+en SQL : une catégorie mixte (Auvergne-Rhône-Alpes) est une moyenne pondérée
+extraite du libellé par regex (`dashboard/utils/cofinancement.plafond_categorie`).
+`load_data.py` l'appelle au chargement, et `verify_vues_unifiees.py` contrôle
+que la valeur en base correspond au calcul Python (point 8).
+
+**Un field filter (`"type": "dimension"`) est multi-valeurs, un template-tag
+`"type": "text"` ne l'est pas.** C'est la limite qui avait imposé deux
+paramètres `region_a`/`region_b` en Phase 2, et sa levée fait disparaître
+l'écran Comparateur (#129). Un field filter suppose que Metabase ait
+**synchronisé la table**, colonnes comprises : une table créée après la
+synchro initiale n'a pas d'id de champ, d'où `setup_metabase.sync_views()`, qui
+attend les colonnes et pas seulement la table (#231).
+
 ## Arrêt / nettoyage
 
 ```bash
