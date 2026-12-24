@@ -7,7 +7,7 @@
 pandas>=3.1.2
 pyarrow>=26.0.1
 dbt-core~=1.12
-dbt-duckdb~=1.11
+dbt-duckdb~=1.12
 # Déclaré explicitement (issue #278) : un fichier créé par duckdb 2 est illisible
 # par la 1.x, et dbt, Dagster et le carnet doivent lire fesi.duckdb avec la même
 # version. Majeures ignorées par Dependabot (.github/dependabot.yml).
