@@ -20,7 +20,7 @@ services:
       - "80"
 
   metabase:
-    image: metabase/metabase:v0.65.9.4@sha256:01a2ae58116243d53aec7989cc51f8d650582ea4c8a9104320f9e3ad2201a031
+    image: metabase/metabase:v0.66.2@sha256:1bbd05c2b96eb3010a9334dbc203e7ca073c32f8e6a2562449cc5d0316f0989c
     environment:
       MB_DB_TYPE: postgres
       MB_DB_DBNAME: metabase
