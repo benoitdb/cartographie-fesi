@@ -301,9 +301,9 @@ dbt-core==1.12.8 \
 dbt-core-experimental-parser==2.0.11 \
     --hash=sha256:3ad5c7a65bae2f5dfab4dfe1f3a6a224a12ede18dbd5274cf56d1b4ad69c5cb8
     # via dbt-core
-dbt-duckdb==1.11.1 \
-    --hash=sha256:4fe54c1aea840ccf4725a01851049be2bbe2d4c023faaad044c616505c780b45 \
-    --hash=sha256:81340c41a1bd0f8189109d3a61c394c08a636e482af0124a06765e9a41f44bcd
+dbt-duckdb==1.12.0 \
+    --hash=sha256:9c036ce894c7018b292bf3b4ce8f966e063d876984259db55ff71f65df9a3137 \
+    --hash=sha256:dec5ae86a5e87d0939a64d7725aa4a909c85f037f6d53dc4f0979bd3c7a41ed8
     # via -r requirements/dbt.in
 dbt-extractor==0.6.0 \
     --hash=sha256:05bcfab7ebd70296ceb31742e8333ba66a2c939de44e61a7088bebafa939aaf6 \
